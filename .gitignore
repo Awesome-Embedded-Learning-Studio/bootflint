@@ -1,0 +1,15 @@
+# build artifacts
+build/
+*.elf
+*.bin
+*.hex
+*.map
+*.o
+*.d
+
+# editors
+.vscode/
+
+.claude/
+
+__pycache__
