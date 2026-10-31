@@ -1,6 +1,6 @@
 """镜像格式 v0 的常量、header 与 TLV 编解码。
 
-本文件是 document/image-format-draft.md 的 Python 侧实现,固件侧 C 结构体
+本文件是 document/image-format.md 的 Python 侧实现,固件侧 C 结构体
 必须与这里的偏移逐字节对齐。多字节整数一律小端。
 """
 
@@ -12,8 +12,6 @@ MAGIC = b"BFLT"
 FORMAT_VER = 1
 HEADER_SIZE = 32
 HEADER_RESERVED = 12  # 0x14..0x20,必须填 0x00,参与 SHA256
-
-FLAG_TEST_IMAGE = 0x01  # flags bit0:测试镜像(confirm/revert 剧情用)
 
 TAG_SHA256 = 0x01
 TAG_SIG_ED25519 = 0x02
@@ -31,10 +29,12 @@ class Header:
     ver_minor: int
     ver_patch: int
     payload_size: int
-    flags: int = 0
+    flags: int = 0  # 保留,必须为 0(评审 2026-10-21:测试标志走槽尾 trailer)
     header_size: int = HEADER_SIZE
 
     def __post_init__(self) -> None:
+        if self.flags != 0:
+            raise FormatError("flags 保留,必须为 0x00")
         if self.header_size < HEADER_SIZE:
             raise FormatError(
                 f"header_size 最小为 {HEADER_SIZE},当前 {self.header_size}"
@@ -61,6 +61,8 @@ class Header:
         if data[4] != FORMAT_VER:
             raise FormatError(f"格式版本不符,期望 {FORMAT_VER},读到 {data[4]}")
         flags = data[5]
+        if flags != 0:
+            raise FormatError(f"flags 保留,必须为 0x00,读到 0x{flags:02X}")
         (header_size,) = struct.unpack_from("<H", data, 6)
         if header_size < HEADER_SIZE or header_size > len(data):
             raise FormatError(f"header_size 非法:{header_size}")

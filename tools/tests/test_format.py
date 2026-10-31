@@ -1,4 +1,4 @@
-"""镜像格式的单元测试,覆盖草案第 7 节评审点与 bootloader 侧校验顺序。"""
+"""镜像格式的单元测试,覆盖定稿评审点与 bootloader 侧校验顺序。"""
 
 import hashlib
 import struct
@@ -12,7 +12,6 @@ from cryptography.hazmat.primitives.serialization import (
 
 from bootflint import crypto, image
 from bootflint.format import (
-    FLAG_TEST_IMAGE,
     FormatError,
     Header,
     HEADER_SIZE,
@@ -53,7 +52,7 @@ class TestHeader:
         assert data[0x14:0x20] == b"\x00" * 12  # 保留区为 0
 
     def test_roundtrip(self):
-        h = Header(1, 2, 3, 64, flags=FLAG_TEST_IMAGE)
+        h = Header(1, 2, 3, 64)
         assert Header.unpack(h.pack()) == h
 
     def test_bad_magic_rejected(self):
@@ -67,6 +66,15 @@ class TestHeader:
         data[0x14] = 0xFF
         with pytest.raises(FormatError, match="0x00"):
             Header.unpack(bytes(data))
+
+    def test_flags_must_be_zero(self):
+        # 评审定案:测试标志走槽尾 trailer,header flags 全部保留为 0
+        data = bytearray(Header(1, 0, 0, 64).pack())
+        data[5] = 0x01
+        with pytest.raises(FormatError, match="flags"):
+            Header.unpack(bytes(data))
+        with pytest.raises(FormatError, match="flags"):
+            Header(1, 0, 0, 64, flags=0x01)
 
 
 class TestTlv:

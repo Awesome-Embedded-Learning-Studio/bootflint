@@ -8,7 +8,6 @@ from cryptography.hazmat.primitives import serialization
 
 from . import crypto, image
 from .format import (
-    FLAG_TEST_IMAGE,
     FormatError,
     Header,
     HEADER_SIZE,
@@ -49,13 +48,11 @@ def cmd_sign(args: argparse.Namespace) -> int:
     with open(args.infile, "rb") as f:
         payload = f.read()
     ver = _parse_version(args.version)
-    flags = FLAG_TEST_IMAGE if args.test else 0
     out = image.build_image(
         payload,
         key,
         ver,
         slot_size=args.slot_size,
-        flags=flags,
         header_size=args.header_size,
     )
     with open(args.outfile, "wb") as f:
@@ -107,8 +104,6 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("-S", "--slot-size", type=int, default=None,
                    help="槽大小,指定后补齐 0xFF 到该大小")
     p.add_argument("--pad", action="store_true", help="与 -S 搭配,兼容 imgtool 习惯")
-    p.add_argument("--test", action="store_true",
-                   help="打测试镜像标志(flags bit0,confirm/revert 剧情用)")
     p.add_argument("infile", help="输入裸二进制(如 .bin)")
     p.add_argument("-o", "--outfile", required=True, help="输出镜像路径")
     p.set_defaults(func=cmd_sign)

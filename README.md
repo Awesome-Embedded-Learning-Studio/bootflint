@@ -7,7 +7,11 @@
 
 ## 现状
 
-立项筹备中,还没有代码。发展方向、四档里程碑、教学叙事设计见 [document/outline.md](document/outline.md),
+第一档(Cortex-M 串口 IAP)动工中。三件地基已就位:镜像格式 v1 定稿
+([image-format.md](document/image-format.md))、主机侧工具 `bootflint` v0.1.0
+(keygen/sign/dump,[tools/](tools/))、QEMU mps2-an385 测试床(CMake 构建,已点火)。
+教程第一章成文([document/journey/01-reset-and-uart/](document/journey/01-reset-and-uart/)),
+第二章(镜像格式)写作中。发展方向、四档里程碑、教学叙事设计见 [document/outline.md](document/outline.md),
 调研底料(9 路生态扫描 + 逐路对抗核查,含出处)在 [document/research-digest.md](document/research-digest.md)。
 
 ## 第一档速览

@@ -1,6 +1,6 @@
 """镜像拼装与验证:payload + header + TLV(SHA256、Ed25519)→ 完整镜像文件。
 
-签名输入区的定义(草案第 3 节):header + payload + TLV 区头 2 字节 + SHA256 段
+签名输入区的定义(image-format.md 第 3 节):header + payload + TLV 区头 2 字节 + SHA256 段
 全文。区头 2 字节取最终文件的值(TLV 区总长,不含自身),它不依赖签名内容,因此
 打包与验证两侧都能确定性重组,没有循环依赖。
 
@@ -44,7 +44,7 @@ def _tlv_bounds(image: bytes) -> tuple[int, int, dict[int, bytes]]:
 
 
 def build_image(payload: bytes, private_key, ver: tuple[int, int, int],
-                slot_size: int | None = None, flags: int = 0,
+                slot_size: int | None = None,
                 header_size: int = HEADER_SIZE) -> bytes:
     """拼出完整镜像,返回的字节序即烧写序。
 
@@ -57,7 +57,6 @@ def build_image(payload: bytes, private_key, ver: tuple[int, int, int],
         ver_minor=ver_minor,
         ver_patch=ver_patch,
         payload_size=len(payload),
-        flags=flags,
         header_size=header_size,
     )
     header_bytes = header.pack()

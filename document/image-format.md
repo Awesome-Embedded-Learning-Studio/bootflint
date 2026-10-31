@@ -1,7 +1,7 @@
-# bootflint 镜像格式 v0(草案,待评审)
+# bootflint 镜像格式 v1
 
-> 状态:草案,未经用户评审(2026-10-17)。评审通过后本文件改名为 image-format.md,
-> 成为固件侧 C 结构体与工具侧 Python 代码共同的对齐源,届时任何改动走版本号,不悄悄改。
+> 状态:已定稿(2026-10-21 评审通过,决议见第 7 节)。本文件是固件侧 C 结构体与工具侧
+> Python 代码共同的对齐源,任何改动走版本号(format_ver 递增),不悄悄改。
 
 ## 0. 动机
 
@@ -37,7 +37,7 @@ header 偏移是二进制的,一旦有镜像按本格式烧出,再改布局等�
 |------|------|-------------|----------------------------------------------------------------------|
 | 0x00 | 4    | magic       | ASCII "BFLT",即字节 42 46 4C 54。按原始字节比较,不做整数解释,规避字节序问题 |
 | 0x04 | 1    | format_ver  | 格式本身的版本,当前为 1。布局变了这个才变,镜像内容更新不改它            |
-| 0x05 | 1    | flags       | 位标志。bit0 = 测试镜像(仅供 confirm/revert 剧情使用)。当前工具固定写 0 |
+| 0x05 | 1    | flags       | 保留,必须填 0x00(评审定案:测试标志走槽尾 trailer,不占 header,见第 7 节) |
 | 0x06 | 2    | header_size | header 大小,当前 32。payload 从 header_size 处开始,给将来 header 加长留路 |
 | 0x08 | 4    | ver_major   | 镜像语义化版本主号                                                     |
 | 0x0C | 2    | ver_minor   | 镜像语义化版本次号                                                     |
@@ -48,6 +48,11 @@ header 偏移是二进制的,一旦有镜像按本格式烧出,再改布局等�
 保留字段为什么是 0x00 而不是 0xFF:保留字节参与 SHA256(见第 3 节),值必须确定;
 0x00 是 Flash 编程可以直接写出的值(0xFF 等于不写),工具侧还能断言保留区为 0 来
 提前发现格式实现错误。
+
+magic 与 uClinux bFLT 的核对:uClinux 的 FLAT 可执行格式(无 MMU Linux 的老格式)
+magic 是小写 bFLT,首字节 0x62,与本格式首字节 0x42 一字之差,按原始字节比较永远
+相等不了,不构成冲突。核对记录与出处见
+[magic-bflt-collision-check.md](magic-bflt-collision-check.md)。
 
 为什么没有入口地址和加载地址字段:Cortex-M 上镜像就地执行(XIP),加载地址就是槽
 地址;跳转约定由 ARM 惯例承载,镜像第 0 字节起是向量表,第 0 字是 MSP 初值、第 1 字
@@ -109,7 +114,7 @@ bootloader 侧完整校验流程(第一档 overwrite-only 用):
 | TLV 区                | MCUboot TLV(2 字节 tag + 2 字节长度)|
 | SHA256 段             | TLV_HASH                        |
 | Ed25519 段            | TLV_SIG_ED25519                 |
-| flags bit0 测试镜像   | IMAGE_F_NON_BOOTABLE            |
+| flags 保留为 0        | (无对应;IMAGE_F_NON_BOOTABLE 是不可启动镜像,另一用途) |
 | 槽尾 image_ok 打卡    | trailer image_ok(里程碑 4 实现) |
 
 ## 6. 工具接口预告(tools/ 里程碑 1 实现)
@@ -122,12 +127,14 @@ bootloader 侧完整校验流程(第一档 overwrite-only 用):
 
 依赖与工程:pyproject.toml + uv,签名算法用 cryptography 库的 Ed25519 实现。
 
-## 7. 待评审清单
+## 7. 评审记录(2026-10-21 定稿)
 
-1. magic 取 "BFLT" 是否认可。
-2. header 32 字节与字段表是否认可,保留字段填 0 的约定是否认可。
-3. TLV 开头 2 字节总长的边界方案是否认可(MCUboot 用 header 内字段表 TLV 长度,
-   本方案少占 header 4 字节,代价是 bootloader 必须先读 TLV 区头)。
-4. 签名覆盖"到 SHA256 段为止"的范围是否认可。
-5. flags bit0 借用为测试镜像标志,还是把测试标志完全交给槽尾 trailer(里程碑 4),
-   当前草案两者都留了位,评审时二选一。
+1. magic "BFLT":通过。与 uClinux bFLT 不冲突,核对记录见
+   [magic-bflt-collision-check.md](magic-bflt-collision-check.md)。
+2. header 32 字节与字段表、保留区填 0x00:通过。
+3. TLV 总长放 TLV 区头 2 字节:通过。MCUboot 用 header 内字段表 TLV 长度,本方案
+   少占 header 4 字节,代价是 bootloader 先读 TLV 区头,而这一步本来就是校验必经之路。
+4. 签名覆盖"开头到 SHA256 段结束":通过。
+5. 测试标志放 header flags 还是槽尾 trailer:定槽尾 trailer。flags 全部位保留
+   必须为 0,工具侧 --test 参数与 FLAG_TEST_IMAGE 已删除;test/image_ok 的槽尾
+   打卡与 confirm/revert 一起在里程碑 4 实现。
