@@ -1,0 +1,70 @@
+# bootflint .clang-tidy 基线 | clang-tidy >= 19
+# 接入自组织统一基线。本仓为 C11 + ASM 的 freestanding 仓,modernize 等
+# C++ 专属检查对 .c 文件自动跳过,不需手工剔除。
+# 以下四项对裸机 MMIO 惯用式是误报,已禁:
+#   misc-use-internal-linkage     main 由启动代码外部调用,不能 static
+#   modernize-macro-to-enum       寄存器地址/位定义宏是教学叙事的一部分
+#   performance-no-int-to-ptr     MMIO 的本质就是整数地址转指针
+#   bugprone-signed-bitwise       无符号寄存器位运算是驱动常态
+# 子目录差异化:子目录 .clang-tidy + InheritParentConfig: true。
+---
+Checks: >
+  -*,
+  bugprone-*,
+  -bugprone-easily-swappable-parameters,
+  -bugprone-signed-bitwise,
+  clang-analyzer-*,
+  concurrency-*,
+  misc-*,
+  -misc-non-private-member-variables-in-classes,
+  -misc-include-cleaner,
+  -misc-use-internal-linkage,
+  modernize-*,
+  -modernize-avoid-c-arrays,
+  -modernize-use-trailing-return-type,
+  -modernize-macro-to-enum,
+  performance-*,
+  -performance-no-int-to-ptr,
+  portability-*,
+  readability-*,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -readability-function-cognitive-complexity,
+  cppcoreguidelines-pro-type-member-init,
+  cppcoreguidelines-init-variables
+WarningsAsErrors: ''            # 门禁走 CI diff-only,本地不炸编辑
+FormatStyle: file
+HeaderFilterRegex: 'include/.*\.h$'
+CheckOptions:
+  - key: readability-function-cognitive-complexity.Threshold
+    value: '25'
+  - key: readability-identifier-naming.TypeCase
+    value: CamelCase
+  - key: readability-identifier-naming.ConceptCase
+    value: CamelCase
+  - key: readability-identifier-naming.TemplateParameterCase
+    value: CamelCase
+  - key: readability-identifier-naming.FunctionCase
+    value: lower_case
+  - key: readability-identifier-naming.MethodCase
+    value: lower_case
+  - key: readability-identifier-naming.VariableCase
+    value: lower_case
+  - key: readability-identifier-naming.ParameterCase
+    value: lower_case
+  - key: readability-identifier-naming.PrivateMemberSuffix
+    value: '_'
+  - key: readability-identifier-naming.ProtectedMemberSuffix
+    value: '_'
+  - key: readability-identifier-naming.ConstantPrefix
+    value: 'k'
+  - key: readability-identifier-naming.ClassConstantPrefix
+    value: 'k'
+  - key: readability-identifier-naming.ScopedEnumConstantPrefix
+    value: 'k'
+  - key: readability-identifier-naming.GlobalVariablePrefix
+    value: 'g_'
+  - key: readability-identifier-naming.MacroCase
+    value: UPPER_CASE
+  - key: readability-identifier-naming.NamespaceCase
+    value: lower_case
