@@ -1,3 +1,8 @@
+---
+title: "启动原理与源码读法"
+description: "总纲的入口。本册按十条链段讲启动，跟着 bootflint 与 RT-Thread 的源码走主线，U-Boot、GRUB、MCUboot 在同样的位置各走一遍，全册 54 篇。"
+---
+
 # 裸机启动与固件：从复位到第一行日志
 
 本册按十条链段的顺序讲启动：每条链段拆成几篇，跟着两条腿的源码走——Cortex-M 上的 bootflint 与 RT-Thread 是主线，U-Boot、GRUB、MCUboot 在同样的位置各走一遍。全册 54 篇，按编读下去就是一条完整的启动链；也可以从目录挑某一编单独看。

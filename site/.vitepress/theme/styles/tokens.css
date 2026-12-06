@@ -1,0 +1,293 @@
+/* bootflint 设计令牌(Design Tokens)
+ *
+ * 设计语言:"实验室手册"。暖纸底色、墨色正文、单一强调色(燧石点火的那种橘),
+ * 标题用衬线、技术元数据用等宽,靠字号和留白分层,不靠卡片和阴影。
+ *
+ * 这一层只定义令牌和 VitePress 变量的映射,不写具体组件样式。
+ * 组件样式只能引用 --bf-* 语义令牌,不直接写颜色值。
+ */
+
+:root {
+  /* ---------- 原色:燧石(ember) ---------- */
+  --bf-ember-50: #fff7ed;
+  --bf-ember-100: #ffedd5;
+  --bf-ember-200: #fed7aa;
+  --bf-ember-300: #fdba74;
+  --bf-ember-400: #fb923c;
+  --bf-ember-500: #f97316;
+  --bf-ember-600: #ea580c;
+  --bf-ember-700: #c2410c;
+  --bf-ember-800: #9a3412;
+  --bf-ember-900: #7c2d12;
+
+  /* ---------- 原色:墨(ink,暖灰) ---------- */
+  --bf-ink-50: #fafaf9;
+  --bf-ink-100: #f5f5f4;
+  --bf-ink-200: #e7e5e4;
+  --bf-ink-300: #d6d3d1;
+  --bf-ink-400: #a8a29e;
+  --bf-ink-500: #78716c;
+  --bf-ink-600: #57534e;
+  --bf-ink-700: #44403c;
+  --bf-ink-800: #292524;
+  --bf-ink-900: #1c1917;
+  --bf-ink-950: #0c0a09;
+
+  /* ---------- 语义色 ---------- */
+  --bf-green-700: #15803d;
+  --bf-green-soft: #f0fdf4;
+  --bf-amber-700: #b45309;
+  --bf-amber-soft: #fffbeb;
+  --bf-red-700: #b91c1c;
+  --bf-red-soft: #fef2f2;
+  --bf-slate-700: #334155;
+  --bf-slate-soft: #f1f5f9;
+
+  /* ---------- 语义令牌:浅色(纸) ---------- */
+  --bf-bg: #f6f3ec;            /* 页面底:暖纸 */
+  --bf-bg-alt: #f1ede4;        /* 侧栏底:比页面再深一档 */
+  --bf-surface: #fffdf9;       /* 正文、顶栏、卡片面:纸白 */
+  --bf-surface-2: #faf6ee;     /* 表头、元数据条、悬停面 */
+  --bf-line: #e6e0d4;          /* 细线 */
+  --bf-line-strong: #cdc5b6;   /* 强调线、边框 */
+  --bf-text-1: var(--bf-ink-900);
+  --bf-text-2: var(--bf-ink-700);
+  --bf-text-3: var(--bf-ink-500);
+  --bf-text-inverse: #fffdf9;
+
+  --bf-accent: var(--bf-ember-700);
+  --bf-accent-hover: var(--bf-ember-800);
+  --bf-accent-strong: var(--bf-ember-500);   /* 进度条、当前项标记这类需要更亮的地方 */
+  --bf-accent-soft: var(--bf-ember-100);
+  --bf-on-accent: #fffaf5;
+
+  --bf-tip: var(--bf-green-700);
+  --bf-tip-soft: var(--bf-green-soft);
+  --bf-warning: var(--bf-amber-700);
+  --bf-warning-soft: var(--bf-amber-soft);
+  --bf-danger: var(--bf-red-700);
+  --bf-danger-soft: var(--bf-red-soft);
+  --bf-note: var(--bf-slate-700);
+  --bf-note-soft: var(--bf-slate-soft);
+
+  /* 代码 */
+  --bf-code-inline-bg: #efe9dc;
+  --bf-code-inline-text: var(--bf-ink-700);
+  --bf-code-block-bg: #fbf8f2;
+  --bf-code-block-border: var(--bf-line);
+  --bf-code-text: var(--bf-text-1);
+
+  /* 焦点环 */
+  --bf-focus: var(--bf-ember-500);
+
+  /* ---------- 语义令牌:深色(炭) ---------- */
+  /* 放在 .dark 里,见文件末尾 */
+
+  /* ---------- 字体 ---------- */
+  --bf-font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB",
+    "Noto Sans CJK SC", "Source Han Sans SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --bf-font-serif: "Noto Serif CJK SC", "Source Han Serif SC", "Noto Serif SC", "Songti SC", "STSong",
+    "SimSun", Georgia, serif;
+  --bf-font-mono: "JetBrains Mono", "Cascadia Mono", "Noto Sans Mono CJK SC", "Sarasa Mono SC", Consolas,
+    "Liberation Mono", Menlo, monospace;
+
+  /* ---------- 字号层级(正文 16,中文靠行高和段距呼吸) ---------- */
+  --bf-text-xs: 12px;
+  --bf-text-sm: 13px;
+  --bf-text-base: 16px;
+  --bf-text-md: 17px;
+  --bf-text-lg: 20px;
+  --bf-text-xl: 24px;
+  --bf-text-2xl: 32px;
+  --bf-text-3xl: 40px;
+  --bf-leading-tight: 1.3;
+  --bf-leading-snug: 1.5;
+  --bf-leading-body: 1.9;
+  --bf-tracking-label: 0.04em;
+
+  /* ---------- 间距(4 的倍数) ---------- */
+  --bf-sp-1: 4px;
+  --bf-sp-2: 8px;
+  --bf-sp-3: 12px;
+  --bf-sp-4: 16px;
+  --bf-sp-5: 20px;
+  --bf-sp-6: 24px;
+  --bf-sp-8: 32px;
+  --bf-sp-10: 40px;
+  --bf-sp-12: 48px;
+  --bf-sp-16: 64px;
+  --bf-sp-24: 96px;
+
+  /* ---------- 圆角、阴影、动效 ---------- */
+  --bf-radius-sm: 4px;
+  --bf-radius-md: 6px;
+  --bf-radius-lg: 10px;
+  --bf-radius-pill: 999px;
+
+  --bf-shadow-1: 0 1px 2px rgba(28, 25, 23, 0.06), 0 4px 16px rgba(28, 25, 23, 0.08);
+  --bf-shadow-focus: 0 0 0 2px var(--bf-bg), 0 0 0 4px var(--bf-focus);
+
+  --bf-ease: cubic-bezier(0.2, 0.6, 0.2, 1);
+  --bf-dur-fast: 120ms;
+  --bf-dur: 200ms;
+  --bf-dur-slow: 320ms;
+
+  /* ---------- 版心 ---------- */
+  --bf-content-width: 1152px;
+  --bf-prose-width: 720px;
+  --bf-sidebar-width: 304px;
+  --bf-aside-width: 264px;
+
+  /* ---------- 映射到 VitePress 默认主题的变量 ---------- */
+  --vp-c-brand: var(--bf-accent);
+  --vp-c-brand-1: var(--bf-accent);
+  --vp-c-brand-2: var(--bf-accent-hover);
+  --vp-c-brand-3: var(--bf-accent-strong);
+  --vp-c-brand-soft: var(--bf-accent-soft);
+
+  --vp-c-bg: var(--bf-bg);
+  --vp-c-bg-alt: var(--bf-bg-alt);
+  --vp-c-bg-elv: var(--bf-surface);
+  --vp-c-bg-soft: var(--bf-surface-2);
+  --vp-c-text-1: var(--bf-text-1);
+  --vp-c-text-2: var(--bf-text-2);
+  --vp-c-text-3: var(--bf-text-3);
+  --vp-c-divider: var(--bf-line);
+  --vp-c-gutter: var(--bf-line);
+  --vp-c-black: var(--bf-ink-950);
+  --vp-c-white: var(--bf-surface);
+
+  --vp-c-tip-1: var(--bf-tip);
+  --vp-c-tip-2: var(--bf-tip);
+  --vp-c-tip-3: var(--bf-tip);
+  --vp-c-tip-soft: var(--bf-tip-soft);
+  --vp-c-warning-1: var(--bf-warning);
+  --vp-c-warning-2: var(--bf-warning);
+  --vp-c-warning-3: var(--bf-warning);
+  --vp-c-warning-soft: var(--bf-warning-soft);
+  --vp-c-danger-1: var(--bf-danger);
+  --vp-c-danger-2: var(--bf-danger);
+  --vp-c-danger-3: var(--bf-danger);
+  --vp-c-danger-soft: var(--bf-danger-soft);
+  --vp-c-caution-1: var(--bf-warning);
+  --vp-c-caution-2: var(--bf-warning);
+  --vp-c-caution-3: var(--bf-warning);
+  --vp-c-caution-soft: var(--bf-warning-soft);
+  --vp-c-default-1: var(--bf-note);
+  --vp-c-default-2: var(--bf-note);
+  --vp-c-default-3: var(--bf-note);
+  --vp-c-default-soft: var(--bf-note-soft);
+
+  --vp-code-block-bg: var(--bf-code-block-bg);
+  --vp-code-block-divider-color: var(--bf-line);
+  --vp-code-lang-color: var(--bf-text-3);
+  --vp-code-line-color: var(--bf-code-inline-text);
+  --vp-code-line-highlight-color: rgba(234, 88, 12, 0.16);
+  --vp-code-copy-code-bg: var(--bf-surface-2);
+  --vp-code-copy-code-hover-bg: var(--bf-ember-100);
+  --vp-code-copy-code-active-text: var(--bf-accent);
+  --vp-code-copy-copied-text-content: "已复制";
+  --vp-code-copy-copied-text-color: var(--bf-accent);
+
+  --vp-nav-height: 56px;
+  --vp-nav-logo-height: 22px;
+  --vp-sidebar-width: var(--bf-sidebar-width);
+  /* 这个值是整套版面的总宽(侧栏加正文加右栏),VitePress 在 1440 以上按它居中,
+     别和首页的 --bf-content-width 混用 */
+  --vp-layout-max-width: 1440px;
+}
+
+.dark {
+  --bf-bg: #131211;            /* 页面底:暖炭 */
+  --bf-bg-alt: #171514;
+  --bf-surface: #1c1a18;
+  --bf-surface-2: #242120;
+  --bf-line: #2e2a27;
+  --bf-line-strong: #443e39;
+  --bf-text-1: #ece7df;
+  --bf-text-2: #c2bab0;
+  --bf-text-3: #8c8378;
+  --bf-text-inverse: #131211;
+
+  --bf-accent: var(--bf-ember-400);
+  --bf-accent-hover: var(--bf-ember-300);
+  --bf-accent-strong: var(--bf-ember-500);
+  --bf-accent-soft: rgba(251, 146, 60, 0.14);
+  --bf-on-accent: #1c1108;
+
+  --bf-tip: #4ade80;
+  --bf-tip-soft: rgba(74, 222, 128, 0.1);
+  --bf-warning: #fbbf24;
+  --bf-warning-soft: rgba(251, 191, 36, 0.1);
+  --bf-danger: #f87171;
+  --bf-danger-soft: rgba(248, 113, 113, 0.1);
+  --bf-note: #94a3b8;
+  --bf-note-soft: rgba(148, 163, 184, 0.1);
+
+  --bf-code-inline-bg: #2a2521;
+  --bf-code-inline-text: var(--bf-text-2);
+  --bf-code-block-bg: #1a1816;
+  --bf-code-block-border: #2e2a27;
+  --bf-code-text: #e6e1d9;
+
+  --bf-focus: var(--bf-ember-400);
+
+  --bf-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.5);
+
+  --vp-c-brand: var(--bf-accent);
+  --vp-c-brand-1: var(--bf-accent);
+  --vp-c-brand-2: var(--bf-accent-hover);
+  --vp-c-brand-3: var(--bf-accent-strong);
+  --vp-c-brand-soft: var(--bf-accent-soft);
+
+  --vp-c-bg: var(--bf-bg);
+  --vp-c-bg-alt: var(--bf-bg-alt);
+  --vp-c-bg-elv: var(--bf-surface);
+  --vp-c-bg-soft: var(--bf-surface-2);
+  --vp-c-text-1: var(--bf-text-1);
+  --vp-c-text-2: var(--bf-text-2);
+  --vp-c-text-3: var(--bf-text-3);
+  --vp-c-divider: var(--bf-line);
+  --vp-c-gutter: var(--bf-line);
+  --vp-c-white: var(--bf-bg);
+
+  --vp-c-tip-1: var(--bf-tip);
+  --vp-c-tip-2: var(--bf-tip);
+  --vp-c-tip-3: var(--bf-tip);
+  --vp-c-tip-soft: var(--bf-tip-soft);
+  --vp-c-warning-1: var(--bf-warning);
+  --vp-c-warning-2: var(--bf-warning);
+  --vp-c-warning-3: var(--bf-warning);
+  --vp-c-warning-soft: var(--bf-warning-soft);
+  --vp-c-danger-1: var(--bf-danger);
+  --vp-c-danger-2: var(--bf-danger);
+  --vp-c-danger-3: var(--bf-danger);
+  --vp-c-danger-soft: var(--bf-danger-soft);
+  --vp-c-caution-1: var(--bf-warning);
+  --vp-c-caution-2: var(--bf-warning);
+  --vp-c-caution-3: var(--bf-warning);
+  --vp-c-caution-soft: var(--bf-warning-soft);
+  --vp-c-default-1: var(--bf-note);
+  --vp-c-default-2: var(--bf-note);
+  --vp-c-default-3: var(--bf-note);
+  --vp-c-default-soft: var(--bf-note-soft);
+
+  --vp-code-block-bg: var(--bf-code-block-bg);
+  --vp-code-block-divider-color: var(--bf-line);
+  --vp-code-lang-color: var(--bf-text-3);
+  --vp-code-line-color: var(--bf-code-inline-text);
+  --vp-code-line-highlight-color: rgba(251, 146, 60, 0.18);
+  --vp-code-copy-code-bg: var(--bf-surface-2);
+  --vp-code-copy-code-hover-bg: rgba(251, 146, 60, 0.16);
+  --vp-code-copy-code-active-text: var(--bf-accent);
+  --vp-code-copy-copied-text-content: "已复制";
+  --vp-code-copy-copied-text-color: var(--bf-accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --bf-dur-fast: 0ms;
+    --bf-dur: 0ms;
+    --bf-dur-slow: 0ms;
+  }
+}

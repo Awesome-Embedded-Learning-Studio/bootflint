@@ -23,7 +23,7 @@ tags:
 
 bootflint 咱们交代一句，它是咱们自己在写的启动程序，这一路咱们在 QEMU 里实测，板子用的是 `mps2-an385`，Cortex-M3 的核，QEMU 的版本是 11.1.3，工作副本咱们对着本仓 HEAD `0e4010541b8c`，实验咱们全做在 `/tmp` 下，仓库的源码一行没动，所以 U-Boot 部分咱们只看了源码，bootflint 部分咱们在 QEMU 里观察到。
 
-bootflint 这一腿的起点咱们也交代清楚，`Reset_Handler` 落在 [`src/startup.S`](../src/startup.S) 的第 19 行，要量的两件事都发生在它以后，首行日志是在 [`src/main.c`](../src/main.c) 第 6 行打出来的，第 7 行是稳态的死循环。
+bootflint 这一腿的起点咱们也交代清楚，`Reset_Handler` 落在 [`src/startup.S`](../../../../src/startup.S) 的第 19 行，要量的两件事都发生在它以后，首行日志是在 [`src/main.c`](../../../../src/main.c) 第 6 行打出来的，第 7 行是稳态的死循环。
 
 ## 打点与报告共用的一份记录表
 
@@ -227,7 +227,7 @@ U-Boot 侧的内存占用咱们核到一处，就是前面 `reserve_bootstage` �
     200	      0	      0	    200	     c8	/tmp/v51/orig-build/bootflint.elf
 ```
 
-读法咱们分三层说，预算是 [`src/linker.ld`](../src/linker.ld) 里给的，第 11 到 15 行的 `MEMORY` 给了 FLASH 4M 与 RAM 64K，第 48 行把栈顶 `_estack` 定在了 `0x20010000`，栈是从那里向下长的，静态的占用是 data 加 bss 的合计，本固件的两个都是 0，FLASH 的占用是 text 加 data 的装载镜像，200 字节对的是 4M 的预算。动态的一笔来自后面的实验，DWT 变体在 `main` 入口读 `MSP` 得到的是 `0x2000ffe8`，到 `main` 入口为止栈用了 24 字节。ELF 文件本身是有 20652 字节的，大头是 `-g3` 带进来的 `.debug_*` 段，这些段是只待在文件里也不占目标内存的，`size` 的三列也不含它们，所以预算咱们看链接脚本，静态的占用咱们看 data 加 bss，动态的用量咱们读栈。
+读法咱们分三层说，预算是 [`src/linker.ld`](../../../../src/linker.ld) 里给的，第 11 到 15 行的 `MEMORY` 给了 FLASH 4M 与 RAM 64K，第 48 行把栈顶 `_estack` 定在了 `0x20010000`，栈是从那里向下长的，静态的占用是 data 加 bss 的合计，本固件的两个都是 0，FLASH 的占用是 text 加 data 的装载镜像，200 字节对的是 4M 的预算。动态的一笔来自后面的实验，DWT 变体在 `main` 入口读 `MSP` 得到的是 `0x2000ffe8`，到 `main` 入口为止栈用了 24 字节。ELF 文件本身是有 20652 字节的，大头是 `-g3` 带进来的 `.debug_*` 段，这些段是只待在文件里也不占目标内存的，`size` 的三列也不含它们，所以预算咱们看链接脚本，静态的占用咱们看 data 加 bss，动态的用量咱们读栈。
 
 ## 按手册开 DWT，QEMU 里读数恒为零
 

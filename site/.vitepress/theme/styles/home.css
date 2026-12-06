@@ -1,0 +1,237 @@
+/* 首页:紧凑的题头,右栏是启动链(窄屏排到文字下面),再往下是学习路径和读法约定。
+ * 题头的文字留在 document/index.md 的 hero 里,这里只管版式。 */
+
+.VPHome {
+  padding-bottom: 0;
+}
+
+/* 题头容器:默认主题给配图留的那一栏( .image )拿来放启动链 */
+.VPHero {
+  padding: 48px 24px 40px;
+}
+/* 默认主题在 has-image 时把题头居中(它是给配图设计的),这里一律左对齐 */
+#app .VPHero.has-image .container {
+  text-align: left;
+}
+#app .VPHero.has-image .name,
+#app .VPHero.has-image .tagline {
+  margin: 0;
+}
+#app .VPHero.has-image .text {
+  margin: 12px 0 0;
+}
+#app .VPHero.has-image .actions {
+  justify-content: flex-start;
+}
+@media (min-width: 640px) {
+  #app .VPHero.has-image .tagline {
+    padding-top: 16px;
+  }
+}
+.VPHero .container {
+  text-align: left;
+}
+.VPHero .main {
+  position: relative;
+  order: 2;
+}
+.VPHero .image {
+  order: 3;
+  width: 100%;
+  margin: 0;
+}
+.VPHero .image-container {
+  width: 100%;
+  height: auto;
+  transform: none;
+}
+.VPHero .image-bg {
+  display: none;
+}
+.VPHero .image .bf-chain {
+  margin: 32px 0 0;
+  padding: 0;
+  max-width: none;
+}
+
+.VPHero .name {
+  width: auto;
+  margin: 0;
+  color: var(--bf-accent);
+  font-family: var(--bf-font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+}
+.VPHero .name .clip {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.VPHero .text {
+  width: auto;
+  max-width: none;
+  margin: 12px 0 0;
+  font-family: var(--bf-font-serif);
+  font-size: var(--bf-text-3xl);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--bf-text-1);
+}
+.VPHero .text .clip {
+  background: none;
+  -webkit-text-fill-color: currentColor;
+}
+.VPHero .tagline {
+  max-width: 560px;
+  margin: 0;
+  padding-top: 16px;
+  border-top: none;
+  font-size: 18px;
+  line-height: 1.8;
+  color: var(--bf-text-2);
+}
+.VPHero .actions {
+  margin: 0;
+  padding-top: 28px;
+}
+.VPHero .actions .VPButton {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--bf-radius-md);
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  transition: background-color var(--bf-dur) var(--bf-ease), border-color var(--bf-dur) var(--bf-ease),
+    color var(--bf-dur) var(--bf-ease), transform var(--bf-dur-fast) var(--bf-ease);
+}
+.VPHero .actions .VPButton:active {
+  transform: scale(0.98);
+}
+.VPHero .actions .VPButton.brand {
+  border-color: transparent;
+  background: var(--bf-accent);
+  color: var(--bf-on-accent);
+}
+.VPHero .actions .VPButton.brand:hover {
+  border-color: transparent;
+  background: var(--bf-accent-hover);
+}
+.VPHero .actions .VPButton.alt {
+  border: 1px solid var(--bf-line-strong);
+  background: var(--bf-surface);
+  color: var(--bf-text-1);
+}
+.VPHero .actions .VPButton.alt:hover {
+  border-color: var(--bf-accent);
+  background: var(--bf-surface);
+  color: var(--bf-accent);
+}
+
+/* 没写 features 时默认的卡片网格不出 */
+.VPHome .VPHomeFeatures {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .VPHero {
+    padding: 56px 32px 44px;
+  }
+  .VPHero .text {
+    font-size: 48px;
+  }
+}
+
+/* ≥960:题头两栏,左边文字,右边竖排的启动链 */
+@media (min-width: 960px) {
+  .VPHero {
+    padding: 64px 32px 56px;
+  }
+  .VPHero .container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 420px);
+    column-gap: 56px;
+    align-items: start;
+  }
+  .VPHero .main {
+    order: 1;
+    width: auto;
+    max-width: none;
+  }
+  .VPHero.has-image .main {
+    max-width: none;
+  }
+  .VPHero .image {
+    order: 2;
+    width: auto;
+    min-height: 0;
+  }
+  .VPHero .image .bf-chain {
+    margin: 4px 0 0;
+  }
+  .VPHero .image .bf-chain__list {
+    grid-template-columns: 1fr;
+    border-top: 1px solid var(--bf-line);
+    border-bottom: 1px solid var(--bf-line);
+  }
+  .VPHero .image .bf-chain__item + .bf-chain__item::before {
+    display: none;
+  }
+  .VPHero .image .bf-chain__item + .bf-chain__item {
+    border-top: 1px solid var(--bf-line);
+  }
+  .VPHero .image .bf-chain__link {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 12px;
+    padding: 14px 16px 15px 18px;
+    border-top-color: transparent;
+    border-left: 2px solid var(--bf-accent);
+  }
+  .VPHero .image .bf-chain__link:hover {
+    border-top-color: transparent;
+    border-left-color: var(--bf-accent-hover);
+  }
+  .VPHero .image .bf-chain__link::after {
+    display: none;
+  }
+  /* 竖排时名字一列、说明一列,说明左对齐才扫得下来 */
+  .VPHero .image .bf-chain__title {
+    flex: none;
+    width: 136px;
+    font-size: var(--bf-text-base);
+  }
+  .VPHero .image .bf-chain__caption {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+  }
+}
+
+@media (max-width: 640px) {
+  .VPHero {
+    padding: 32px 20px 32px;
+  }
+  .VPHero .text {
+    font-size: 32px;
+  }
+  .VPHero .tagline {
+    font-size: 16px;
+  }
+  .VPHero .actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+  .VPHero .actions .action {
+    width: 100%;
+  }
+  .VPHero .actions .action + .action {
+    margin-top: 0;
+  }
+  .VPHero .actions .VPButton {
+    width: 100%;
+    justify-content: center;
+  }
+}

@@ -1,0 +1,443 @@
+/* 全局层:字体、焦点、顶栏、侧栏、右侧大纲、上下篇、页脚、本地导航。
+ * 只动默认主题的"皮",不动它的结构和交互。颜色一律走 --bf-* 令牌。
+ * 默认组件的选择器带 scoped 属性,要压过它得用 #app 起头。 */
+
+:root {
+  --vp-nav-bg-color: var(--bf-surface);
+  --vp-sidebar-bg-color: var(--bf-bg-alt);
+}
+
+html {
+  scroll-padding-top: calc(var(--vp-nav-height) + 16px);
+}
+
+body {
+  font-family: var(--bf-font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--bf-accent-soft);
+  color: var(--bf-text-1);
+}
+
+/* ---------- 焦点:全站同一个环 ---------- */
+:focus-visible {
+  outline: 2px solid var(--bf-focus);
+  outline-offset: 2px;
+}
+#app .VPSidebar a:focus-visible,
+#app .VPNavBar a:focus-visible,
+#app .VPNavBar button:focus-visible,
+#app .VPNavBarMenuLink:focus-visible,
+#app .VPNavBarMenuGroup button:focus-visible,
+#app .DocSearch-Button:focus-visible,
+#app .VPSwitch button:focus-visible,
+#app .VPDocFooter .PagerLink:focus-visible,
+#app .vp-doc [class*='language-'] .copy:focus-visible,
+#app .VPLocalNav button:focus-visible,
+#app .bf-crumbs a:focus-visible,
+#app .bf-facts a:focus-visible,
+#app .bf-chain__link:focus-visible,
+#app .bf-stop__link:focus-visible {
+  outline: 2px solid var(--bf-focus);
+  outline-offset: 2px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--bf-line-strong) transparent;
+}
+
+/* ---------- 顶栏 ---------- */
+.VPNavBar {
+  border-bottom: 1px solid var(--bf-line);
+  background: var(--bf-surface);
+}
+.VPNavBarTitle .title {
+  font-family: var(--bf-font-mono);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--bf-text-1);
+  transition: color var(--bf-dur) var(--bf-ease);
+}
+.VPNavBarTitle .title:hover {
+  color: var(--bf-accent);
+}
+.VPNavBarMenuLink {
+  color: var(--bf-text-2);
+  font-size: 14px;
+  font-weight: 500;
+  transition: color var(--bf-dur) var(--bf-ease);
+}
+.VPNavBarMenuLink:hover {
+  color: var(--bf-text-1);
+}
+.VPNavBarMenuLink.active {
+  position: relative;
+  color: var(--bf-text-1);
+}
+.VPNavBarMenuLink.active::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--bf-accent);
+}
+.DocSearch-Button {
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-md);
+  background: var(--bf-surface-2);
+  box-shadow: none;
+  color: var(--bf-text-3);
+  transition: border-color var(--bf-dur) var(--bf-ease), background-color var(--bf-dur) var(--bf-ease), color var(--bf-dur) var(--bf-ease);
+}
+.DocSearch-Button:hover {
+  border-color: var(--bf-line-strong);
+  background: var(--bf-surface);
+  color: var(--bf-text-2);
+}
+.DocSearch-Button-Placeholder {
+  font-size: 13px;
+}
+.DocSearch-Button-Keys {
+  direction: ltr;
+}
+.DocSearch-Button-Keys .key {
+  background: var(--bf-surface);
+  border: 1px solid var(--bf-line);
+  border-bottom-color: var(--bf-line-strong);
+  color: var(--bf-text-3);
+  font-family: var(--bf-font-mono);
+  font-size: 11px;
+}
+#app .VPSwitch .check {
+  background: var(--bf-surface-2);
+  border-color: var(--bf-line-strong);
+}
+#app .VPSwitch .icon {
+  color: var(--bf-text-3);
+}
+#app .VPSwitch.appearance-check .icon {
+  color: var(--bf-text-1);
+}
+.VPFlyout {
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-lg);
+  background: var(--bf-surface);
+  box-shadow: var(--bf-shadow-1);
+}
+.VPMenuLink {
+  border-radius: var(--bf-radius-sm);
+  color: var(--bf-text-2);
+  font-size: 14px;
+}
+.VPMenuLink:hover {
+  background: var(--bf-surface-2);
+  color: var(--bf-text-1);
+}
+.VPMenuLink.active {
+  color: var(--bf-accent);
+}
+
+/* ---------- 侧栏 ---------- */
+/* 960 以上只给文字那一列上底色,1440 以上居中留出来的那截空带保持页面底色;
+ * 侧栏文字列、顶栏的站名、正文区的起点三者用同一个公式对齐 */
+@media (min-width: 960px) {
+  #app .VPSidebar {
+    background: transparent;
+    border-right: none;
+  }
+  #app .VPSidebar .nav {
+    padding: 28px 20px 96px 24px;
+    background: var(--bf-bg-alt);
+    border-right: 1px solid var(--bf-line);
+  }
+  #app .VPSidebar .curtain {
+    margin-right: 0;
+    margin-left: 0;
+    background: var(--bf-bg-alt);
+  }
+}
+@media (min-width: 1440px) {
+  #app .VPSidebar {
+    padding-left: max(32px, calc((100% - var(--vp-layout-max-width)) / 2));
+    width: calc(max(32px, (100% - var(--vp-layout-max-width)) / 2) + var(--bf-sidebar-width));
+  }
+  #app .VPNavBar.has-sidebar .title {
+    padding-left: max(32px, calc((100% - var(--vp-layout-max-width)) / 2));
+    width: calc(max(32px, (100% - var(--vp-layout-max-width)) / 2) + var(--bf-sidebar-width));
+  }
+  #app .VPNavBar.has-sidebar .content {
+    padding-left: calc(max(32px, (100% - var(--vp-layout-max-width)) / 2) + var(--bf-sidebar-width));
+    padding-right: calc((100vw - var(--vp-layout-max-width)) / 2 + 32px);
+  }
+}
+.VPSidebarItem .item {
+  margin-top: 2px;
+}
+.VPSidebarItem.level-0 > .item > .text,
+.VPSidebarItem.level-1:not(.is-link) > .item > .text {
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--bf-text-1);
+}
+.VPSidebarItem.is-link > .item > .link .text {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--bf-text-2);
+  transition: color var(--bf-dur) var(--bf-ease);
+}
+.VPSidebarItem.is-link > .item > .link:hover .text {
+  color: var(--bf-text-1);
+}
+.VPSidebarItem.is-link > .item > .link:hover {
+  background: var(--bf-surface);
+  border-radius: var(--bf-radius-sm);
+}
+.VPSidebarItem.level-0.is-link > .item > .link .text,
+.VPSidebarItem.level-1.is-link > .item > .link .text {
+  font-weight: 500;
+  color: var(--bf-text-1);
+}
+.VPSidebarItem.is-active > .item > .link .text {
+  color: var(--bf-accent);
+  font-weight: 600;
+}
+.VPSidebarItem.is-active > .item > .link {
+  background: var(--bf-accent-soft);
+  border-radius: var(--bf-radius-sm);
+}
+.VPSidebarItem.level-1.is-active > .item > .indicator,
+.VPSidebarItem.level-2.is-active > .item > .indicator,
+.VPSidebarItem.level-3.is-active > .item > .indicator,
+.VPSidebarItem.level-4.is-active > .item > .indicator {
+  width: 2px;
+  background-color: var(--bf-accent);
+}
+.VPSidebarItem .indicator {
+  width: 2px;
+}
+.VPSidebarItem .caret {
+  color: var(--bf-text-3);
+  transition: transform var(--bf-dur) var(--bf-ease), color var(--bf-dur) var(--bf-ease);
+}
+.VPSidebarItem .item:hover .caret {
+  color: var(--bf-text-1);
+}
+/* 编名后面跟的篇数,由 sidebar.ts 写进 text:贴在编名右上角,编名折行时给它留出位置 */
+.VPSidebarItem .item > .text {
+  position: relative;
+}
+.VPSidebarItem .item > .text .bf-count {
+  position: absolute;
+  top: 1px;
+  right: 22px;
+  min-width: 18px;
+  padding: 0 5px;
+  font-family: var(--bf-font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 18px;
+  text-align: center;
+  color: var(--bf-text-3);
+  background: var(--bf-surface);
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-pill);
+}
+.VPSidebarItem .item > .text:has(.bf-count) {
+  display: block;
+  padding-right: 46px;
+}
+
+/* ---------- 右栏 ---------- */
+@media (min-width: 1280px) {
+  #app .VPDoc .aside {
+    max-width: calc(var(--bf-aside-width) + 32px);
+  }
+  #app .VPDoc .aside-container {
+    width: var(--bf-aside-width);
+  }
+}
+.VPDocAsideOutline .outline-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--bf-text-3);
+}
+.VPDocAsideOutline .outline-marker {
+  width: 2px;
+  background-color: var(--bf-accent);
+}
+/* 这套文档的小节标题常是一整句话,目录项允许折成两行,不截成省略号 */
+.VPDocAsideOutline a.outline-link {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  text-overflow: clip;
+  font-size: 13px;
+  line-height: 1.5;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  color: var(--bf-text-3);
+  transition: color var(--bf-dur) var(--bf-ease);
+}
+.VPDocAsideOutline a.outline-link:hover {
+  color: var(--bf-text-1);
+}
+.VPDocAsideOutline a.outline-link.active {
+  color: var(--bf-accent);
+  font-weight: 500;
+}
+.VPDocAside .spacer::before {
+  background: var(--bf-line);
+}
+
+/* ---------- 本地导航(窄屏) ---------- */
+.VPLocalNav {
+  border-bottom: 1px solid var(--bf-line);
+  background: var(--bf-surface);
+}
+#app .VPLocalNav .menu .menu-text,
+#app .VPLocalNav .VPLocalNavOutlineDropdown button {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--bf-text-2);
+}
+#app .VPLocalNav .menu:hover .menu-text,
+#app .VPLocalNavOutlineDropdown button:hover {
+  color: var(--bf-accent);
+}
+
+/* ---------- 上下篇 ---------- */
+.VPDocFooter .PagerLink {
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-md);
+  background: var(--bf-surface);
+  transition: border-color var(--bf-dur) var(--bf-ease), background-color var(--bf-dur) var(--bf-ease);
+}
+.VPDocFooter .PagerLink:hover {
+  border-color: var(--bf-accent);
+  background: var(--bf-surface-2);
+}
+.VPDocFooter .PagerLink .desc {
+  font-size: 12px;
+  color: var(--bf-text-3);
+}
+.VPDocFooter .PagerLink .title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bf-text-1);
+  text-wrap: balance;
+}
+.VPDocFooter .PagerLink:hover .title {
+  color: var(--bf-accent);
+}
+/* 只有"下一篇"时(默认主题不渲染空的 prev),盒子占满整行,不留半边空 */
+.VPDocFooter .pager > .pager-link.next:only-child {
+  flex: 1 1 auto;
+  margin-left: 0;
+  text-align: left;
+}
+.VPDocFooter .edit-link-button {
+  color: var(--bf-text-3);
+  font-size: 13px;
+}
+.VPDocFooter .edit-link-button:hover {
+  color: var(--bf-accent);
+}
+.VPLastUpdated {
+  color: var(--bf-text-3);
+  font-size: 13px;
+}
+.VPLastUpdated .prefix {
+  color: var(--bf-text-3);
+}
+
+/* ---------- 页脚 ---------- */
+.VPFooter {
+  border-top: 1px solid var(--bf-line);
+  color: var(--bf-text-3);
+  font-size: 12px;
+}
+.VPFooter .message,
+.VPFooter .copyright {
+  color: var(--bf-text-3);
+}
+
+/* ---------- 搜索 ---------- */
+/* 搜索框是挂到 body 下的,不在 #app 里,选择器靠多一级类名压过组件的 scoped 样式 */
+.VPLocalSearchBox {
+  --vp-local-search-bg: var(--bf-surface);
+  --vp-local-search-result-bg: var(--bf-surface);
+  --vp-local-search-result-selected-bg: var(--bf-accent-soft);
+  --vp-local-search-result-selected-border: var(--bf-accent);
+  --vp-local-search-result-border: var(--bf-line);
+  --vp-local-search-highlight-bg: var(--bf-accent-soft);
+  --vp-local-search-highlight-text: var(--bf-accent-hover);
+}
+.VPLocalSearchBox .shell {
+  border: 1px solid var(--bf-line);
+  border-radius: var(--bf-radius-lg);
+  background: var(--bf-surface);
+  box-shadow: var(--bf-shadow-1);
+}
+.VPLocalSearchBox .search-input {
+  font-size: 15px;
+}
+/* 结果是行,不是一摞卡片:发丝线分隔,选中态用侧栏同款的浅橘底加左橘条 */
+.VPLocalSearchBox .results {
+  padding: 4px 0;
+}
+.VPLocalSearchBox .results .result {
+  margin: 0;
+  padding: 10px 16px 10px 14px;
+  border: none;
+  border-bottom: 1px solid var(--bf-line);
+  border-radius: 0;
+  background: transparent;
+}
+.VPLocalSearchBox .results .result:last-child {
+  border-bottom: none;
+}
+.VPLocalSearchBox .results .result.selected {
+  margin: 0;
+  border: none;
+  border-left: 2px solid var(--bf-accent);
+  border-radius: 0;
+  background: var(--bf-accent-soft);
+}
+.VPLocalSearchBox .results .result.selected .titles,
+.VPLocalSearchBox .results .result.selected .excerpt {
+  color: var(--bf-text-1);
+}
+.VPLocalSearchBox .results .result .title-icon {
+  display: none;
+}
+.VPLocalSearchBox .results .result .titles {
+  font-size: 14px;
+}
+.VPLocalSearchBox .results .result .excerpt {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.VPLocalSearchBox .results .result mark {
+  border-radius: var(--bf-radius-sm);
+}
+
+/* ---------- 手机端抽屉 ---------- */
+.VPNavBarScreen {
+  background: var(--bf-bg);
+}
+.VPNavBarScreen .nav-bar-title {
+  font-family: var(--bf-font-mono);
+}
