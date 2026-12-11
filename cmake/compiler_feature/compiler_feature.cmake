@@ -1,0 +1,5 @@
+include(${CMAKE_CURRENT_LIST_DIR}/concrete/warnings.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/concrete/optimization.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/concrete/section_gc.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/concrete/language_standard.cmake)
+include(${CMAKE_CURRENT_LIST_DIR}/concrete/freestanding.cmake)
