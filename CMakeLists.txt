@@ -20,15 +20,14 @@ include(cmake/compiler_feature/compiler_feature.cmake)
 set(BOOTFLINT_MACHINE mps2-an385 CACHE STRING "bootflint runs on which machine")
 include(cmake/machine/${BOOTFLINT_MACHINE}.cmake)
 
-# Source list. The startup code belongs to the core, and cmake/arch/ reports where it is
 add_executable(bootflint.elf
     ${BOOTFLINT_ARCH_STARTUP}
-    src/arch/arm-cortex-m3/main.cpp
+    ${BOOTFLINT_ARCH_HANDOFF}
+    src/boot/main.cpp
+    src/driver/uart/uart.cpp
 )
 
 target_include_directories(bootflint.elf PRIVATE include)
-
-# This target links the machine and the features it uses
 target_link_libraries(bootflint.elf PRIVATE
     bootflint::machine::${BOOTFLINT_MACHINE}
     bootflint::warnings
@@ -38,8 +37,13 @@ target_link_libraries(bootflint.elf PRIVATE
     bootflint::freestanding
 )
 
-# The map file records the result of this very link, so it stays here
-target_link_options(bootflint.elf PRIVATE -Wl,-Map,${CMAKE_BINARY_DIR}/bootflint.map)
+target_link_options(bootflint.elf PRIVATE
+    -T "${BOOTFLINT_LINKER_SCRIPT}"
+    -Wl,-Map,${CMAKE_BINARY_DIR}/bootflint.map
+)
+set_property(TARGET bootflint.elf APPEND PROPERTY LINK_DEPENDS "${BOOTFLINT_LINKER_SCRIPT}")
+
+add_subdirectory(src/app/hello_world)
 
 # Raw binary: objcopy pulls the bare bytes out of the ELF. Flashing and signing use this one.
 add_custom_command(
@@ -55,9 +59,11 @@ add_custom_command(TARGET binary POST_BUILD
     COMMAND ${CMAKE_SIZE} $<TARGET_FILE:bootflint.elf>
 )
 
-# The machine arguments come from cmake/machine/
+# Load the application at its ELF addresses without setting the CPU entry point.
 add_custom_target(run
     COMMAND qemu-system-arm ${BOOTFLINT_QEMU_MACHINE_ARGS} -nographic
-    -kernel $<TARGET_FILE:bootflint.elf>
-    DEPENDS bootflint.elf
+            -kernel $<TARGET_FILE:bootflint.elf>
+            -device "loader,file=$<TARGET_FILE:app.elf>"
+    DEPENDS bootflint.elf app.elf
+    VERBATIM
 )

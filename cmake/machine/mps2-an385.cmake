@@ -7,8 +7,7 @@ add_library(bootflint::machine::mps2-an385 ALIAS bootflint_machine_mps2_an385)
 
 # Targets linked to this machine inherit the core options through this dependency
 target_link_libraries(bootflint_machine_mps2_an385 INTERFACE bootflint::arch::arm-cortex-m3)
-target_link_options(bootflint_machine_mps2_an385 INTERFACE
-    -T ${PROJECT_SOURCE_DIR}/src/machine/mps2-an385/linker.ld)
+set(BOOTFLINT_LINKER_SCRIPT "${PROJECT_SOURCE_DIR}/src/machine/mps2-an385/linker.ld")
 
 # Arguments needed to run this machine under QEMU
 set(BOOTFLINT_QEMU_MACHINE_ARGS -M mps2-an385 -cpu ${BOOTFLINT_ARCH_CPU})

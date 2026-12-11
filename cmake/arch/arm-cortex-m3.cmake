@@ -12,3 +12,4 @@ target_link_options(bootflint_arch_arm_cortex_m3 INTERFACE -mcpu=${BOOTFLINT_ARC
 
 # The startup code that belongs to this layer. The root CMakeLists.txt takes it from here.
 set(BOOTFLINT_ARCH_STARTUP ${PROJECT_SOURCE_DIR}/src/arch/arm-cortex-m3/bootstrap.s)
+set(BOOTFLINT_ARCH_HANDOFF ${PROJECT_SOURCE_DIR}/src/arch/arm-cortex-m3/handoff.s)

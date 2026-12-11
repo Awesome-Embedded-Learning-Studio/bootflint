@@ -12,7 +12,7 @@ ENTRY(Reset_Handler)
 
 MEMORY
 {
-  FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 4M
+  FLASH (rx)  : ORIGIN = 0x00000000, LENGTH = 64K /* The application starts at 0x00010000. */
   RAM   (rwx) : ORIGIN = 0x20000000, LENGTH = 64K
 }
 
@@ -49,11 +49,11 @@ SECTIONS
     . = ALIGN(4);
     _ebss = .;
   } > RAM
-  /* Stack Bottom! Stack is growing from Botton to Top
-     ----
-     |  |
-      ↓
-     So _estack should be far away from the texts
-     So we can prevent the trample of text sections */
+  /* The stack starts at the top of RAM and grows toward lower addresses. */
   _estack = ORIGIN(RAM) + LENGTH(RAM);
+
+  kbootflint_app_base = ORIGIN(FLASH) + LENGTH(FLASH);
+
+  ASSERT(LOADADDR(.data) + SIZEOF(.data) <= ORIGIN(FLASH) + LENGTH(FLASH),
+         "bootflint load image overlaps the application slot")
 }
