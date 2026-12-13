@@ -8,17 +8,7 @@ import sys
 import time
 import zlib
 
-from run import CLI, GREETING, invoke, observe, qemu, read_exact
-
-
-BANNER = b'hello bootflint\r\n\0'
-VERSION_TWO = b'From APP V2: hello again!\r\n'
-
-
-def expect(fd, expected):
-    output = read_exact(fd, len(expected))
-    if output != expected:
-        raise AssertionError(f'UART {output!r}, expected {expected!r}')
+from run import BANNER, CLI, GREETING, VERSION_TWO, expect, invoke, observe, qemu
 
 
 def after_reset(port, reset, *args):

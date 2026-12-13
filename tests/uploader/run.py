@@ -13,7 +13,9 @@ import tty
 
 
 CLI = [sys.executable, '-m', 'tools.bootflint', '--port']
+BANNER = b'hello bootflint\r\n\0'
 GREETING = b'From APP: hello world!\r\n'
+VERSION_TWO = b'From APP V2: hello again!\r\n'
 
 
 def read_exact(fd, size):
@@ -26,6 +28,12 @@ def read_exact(fd, size):
             raise EOFError('UART closed')
         data.extend(chunk)
     return bytes(data)
+
+
+def expect(fd, expected):
+    output = read_exact(fd, len(expected))
+    if output != expected:
+        raise AssertionError(f'UART {output!r}, expected {expected!r}')
 
 
 def frame(fd):

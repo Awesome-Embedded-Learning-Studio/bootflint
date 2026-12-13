@@ -75,6 +75,7 @@ add_custom_target(app_image ALL
 )
 add_subdirectory(tests/uart EXCLUDE_FROM_ALL)
 add_subdirectory(tests/storage EXCLUDE_FROM_ALL)
+add_subdirectory(tests/recovery EXCLUDE_FROM_ALL)
 # Start an empty slot and print the PTY path for the host uploader.
 add_custom_target(run_recovery
     COMMAND qemu-system-arm ${BOOTFLINT_QEMU_MACHINE_ARGS} -display none -monitor stdio
