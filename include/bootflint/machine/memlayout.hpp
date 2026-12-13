@@ -15,8 +15,8 @@ struct BaseLayout {
     [[nodiscard]] constexpr const auto& ram() const noexcept { return ram_; }
     [[nodiscard]] constexpr const auto& code() const noexcept { return code_; }
 
-    void set_region(std::pair<base::types::address_t, base::types::address_t> region, Type t) {
-        switch (t) {
+    void set_region(std::pair<base::types::address_t, base::types::address_t> region, Type type) {
+        switch (type) {
         case Type::kRAM:
             ram_.set(region);
             break;

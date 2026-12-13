@@ -10,13 +10,28 @@
  */
 #pragma once
 
-#include "bootflint/base/memory/region.hpp"
-#include "bootflint/base/types/address.hpp"
+#include "bootflint/driver/flash/ram_flash.hpp"
+#include "bootflint/driver/uart/uart.hpp"
 #include "bootflint/machine/memlayout.hpp"
+#include "bootflint/storage/partition.hpp"
 
 namespace bootflint::machine {
 struct MPS2_AN385 {
+    using ApplicationPartition = storage::Partition<driver::flash::RamFlash>;
+
+    class BootWindow {
+    public:
+        BootWindow();
+        ~BootWindow();
+        BootWindow(const BootWindow&) = delete;
+        BootWindow& operator=(const BootWindow&) = delete;
+        [[nodiscard]] bool expired() const;
+    };
+
     MPS2_AN385();
+    [[nodiscard]] ApplicationPartition application_partition() const;
+    [[nodiscard]] ApplicationPartition metadata_partition() const;
+    [[nodiscard]] static driver::uart::EarlyUart& console();
     [[nodiscard]] const BaseLayout& memory_layout() const noexcept { return layout_; }
 
 private:

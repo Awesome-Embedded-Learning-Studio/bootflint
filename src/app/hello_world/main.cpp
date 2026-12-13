@@ -11,15 +11,20 @@
 #include <cstdint>
 
 extern "C" void app_main() {
-    auto* const kdata = reinterpret_cast<volatile std::uint32_t*>(0x40004000U);
-    auto* const kstate = reinterpret_cast<volatile std::uint32_t*>(0x40004004U);
-    auto* const kctrl = reinterpret_cast<volatile std::uint32_t*>(0x40004008U);
+    auto* const kData = reinterpret_cast<volatile std::uint32_t*>(0x40004000U);
+    auto* const kState = reinterpret_cast<volatile std::uint32_t*>(0x40004004U);
+    auto* const kControl = reinterpret_cast<volatile std::uint32_t*>(0x40004008U);
 
-    *kctrl = 1U;
-    for (const char* p = "From APP: hello world!\r\n"; *p != '\0'; ++p) {
-        while ((*kstate & 1U) != 0U) {
+#ifdef HELLO_WORLD_V2
+    static constexpr char kGreeting[] = "From APP V2: hello again!\r\n";
+#else
+    static constexpr char kGreeting[] = "From APP: hello world!\r\n";
+#endif
+    *kControl = 1U;
+    for (const char* cursor = kGreeting; *cursor != '\0'; ++cursor) {
+        while ((*kState & 1U) != 0U) {
         }
-        *kdata = static_cast<std::uint8_t>(*p);
+        *kData = static_cast<std::uint8_t>(*cursor);
     }
 
     for (;;) {

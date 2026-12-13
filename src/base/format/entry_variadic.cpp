@@ -58,9 +58,9 @@ size_t vformat_to_buf(char* out_buffer, size_t buffer_size, const char* format, 
     va_list args;
     va_start(args, format);
     VaSource source(args);
-    const auto written = detail::run_engine(out_buffer, buffer_size, format, source);
+    const auto kWritten = detail::run_engine(out_buffer, buffer_size, format, source);
     va_end(args);
-    return written;
+    return kWritten;
 }
 
 } // namespace bootflint::base::format_detail

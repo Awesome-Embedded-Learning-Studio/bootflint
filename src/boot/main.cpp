@@ -10,30 +10,32 @@
  */
 #include "bootflint/base/macro/help.h"
 #include "bootflint/base/utils/string_helper.hpp"
-#include "bootflint/driver/uart/uart.hpp"
+#include "bootflint/driver/model/byte_stream.hpp"
 #include "bootflint/platform.hpp"
+#include "recovery.hpp"
 #include <cstddef>
 #include <span>
 
 // Called by the bootloader startup assembly.
 NO_MANGLING void boot_strap_main() {
     constexpr const char kHelloWorld[] = "hello bootflint\r\n";
-    bootflint::driver::uart::EarlyUart& uart = bootflint::driver::uart::EarlyUart::instance();
+    const bootflint::platform::Machine kMachine;
+    bootflint::driver::model::BootConsole auto& uart = bootflint::platform::Machine::console();
 
-    std::span<const std::byte, bootflint::base::string::fetch_length_of_string(kHelloWorld)>
-        data_view{std::as_bytes(std::span{kHelloWorld})};
+    const std::span<const std::byte, bootflint::base::string::fetch_length_of_string(kHelloWorld)>
+        kDataView{std::as_bytes(std::span{kHelloWorld})};
 
-    uart.send(data_view);
-
-    const bootflint::platform::Machine kmachine;
-    const bootflint::platform::Loader kloader{kmachine.memory_layout()};
-    const auto kresult = kloader.validate();
-    if (kresult) {
-        kloader.boot();
+    const bootflint::platform::Loader kLoader{kMachine.memory_layout()};
+    const auto kResult =
+        kLoader.validate(kMachine.application_partition(), kMachine.metadata_partition());
+    // Announce readiness after validation so a large image cannot shrink the host's window.
+    uart.send(kDataView);
+    if (!kResult) {
+        uart.send(kResult.error());
     }
-    uart.send(kresult.error());
-
-    // Stay in the bootloader until serial recovery is available.
-    for (;;) {
+    if (!kResult || bootflint::boot::update_requested()) {
+        bootflint::boot::receive_update(kMachine);
     }
+    uart.prepare_handoff();
+    kLoader.boot();
 }

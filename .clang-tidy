@@ -1,70 +1,69 @@
-# bootflint .clang-tidy 基线 | clang-tidy >= 19
-# 接入自组织统一基线。本仓为 C11 + ASM 的 freestanding 仓,modernize 等
-# C++ 专属检查对 .c 文件自动跳过,不需手工剔除。
-# 以下四项对裸机 MMIO 惯用式是误报,已禁:
-#   misc-use-internal-linkage     main 由启动代码外部调用,不能 static
-#   modernize-macro-to-enum       寄存器地址/位定义宏是教学叙事的一部分
-#   performance-no-int-to-ptr     MMIO 的本质就是整数地址转指针
-#   bugprone-signed-bitwise       无符号寄存器位运算是驱动常态
-# 子目录差异化:子目录 .clang-tidy + InheritParentConfig: true。
+# CinuxOS checks with bootflint's freestanding and naming conventions.
 ---
-Checks: >
-  -*,
-  bugprone-*,
-  -bugprone-easily-swappable-parameters,
-  -bugprone-signed-bitwise,
-  clang-analyzer-*,
-  concurrency-*,
-  misc-*,
-  -misc-non-private-member-variables-in-classes,
-  -misc-include-cleaner,
-  -misc-use-internal-linkage,
-  modernize-*,
-  -modernize-avoid-c-arrays,
-  -modernize-use-trailing-return-type,
-  -modernize-macro-to-enum,
-  performance-*,
-  -performance-no-int-to-ptr,
-  portability-*,
-  readability-*,
-  -readability-identifier-length,
-  -readability-magic-numbers,
-  -readability-function-cognitive-complexity,
-  cppcoreguidelines-pro-type-member-init,
-  cppcoreguidelines-init-variables
-WarningsAsErrors: ''            # 门禁走 CI diff-only,本地不炸编辑
+Checks:
+  - '-*'
+  - 'bugprone-*'
+  - 'clang-analyzer-*'
+  - 'clang-diagnostic-*'
+  - 'concurrency-*'
+  - 'misc-*'
+  - 'modernize-*'
+  - 'performance-*'
+  - 'portability-*'
+  - 'readability-*'
+  - 'cppcoreguidelines-pro-type-member-init'
+  - 'cppcoreguidelines-init-variables'
+  - 'cert-flp30-c'
+  - 'google-readability-casting'
+  - '-bugprone-easily-swappable-parameters'
+  - '-readability-convert-member-functions-to-static'
+  - '-readability-magic-numbers'
+  - '-readability-use-anyofallof'
+  - '-misc-non-private-member-variables-in-classes'
+  - '-misc-no-recursion'
+  - '-modernize-avoid-c-arrays'
+  - '-modernize-avoid-variadic-functions'
+  - '-modernize-use-trailing-return-type'
+  - '-modernize-deprecated-headers'
+  - '-clang-diagnostic-unknown-warning-option'
+  - '-portability-avoid-pragma-once'
+  - '-portability-no-assembler'
+  # MMIO addresses, register macros and entry points referenced by assembly.
+  - '-performance-no-int-to-ptr'
+  - '-modernize-macro-to-enum'
+  - '-misc-use-internal-linkage'
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(^|/)(include/bootflint|src|tests)/.*[.]h(pp)?$'
 FormatStyle: file
-HeaderFilterRegex: 'include/.*\.h$'
 CheckOptions:
-  - key: readability-function-cognitive-complexity.Threshold
-    value: '25'
-  - key: readability-identifier-naming.TypeCase
-    value: CamelCase
-  - key: readability-identifier-naming.ConceptCase
-    value: CamelCase
-  - key: readability-identifier-naming.TemplateParameterCase
-    value: CamelCase
-  - key: readability-identifier-naming.FunctionCase
-    value: lower_case
-  - key: readability-identifier-naming.MethodCase
-    value: lower_case
-  - key: readability-identifier-naming.VariableCase
-    value: lower_case
-  - key: readability-identifier-naming.ParameterCase
-    value: lower_case
-  - key: readability-identifier-naming.PrivateMemberSuffix
-    value: '_'
-  - key: readability-identifier-naming.ProtectedMemberSuffix
-    value: '_'
-  - key: readability-identifier-naming.ConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.ClassConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.ScopedEnumConstantPrefix
-    value: 'k'
-  - key: readability-identifier-naming.GlobalVariablePrefix
-    value: 'g_'
-  - key: readability-identifier-naming.MacroCase
-    value: UPPER_CASE
-  - key: readability-identifier-naming.NamespaceCase
-    value: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.StructIgnoredRegexp: '^MPS[0-9]+_AN[0-9]+$'
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypeAliasIgnoredRegexp: '^[a-z][a-z0-9_]*_t$'
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.ConceptCase: CamelCase
+  readability-identifier-naming.TemplateParameterCase: CamelCase
+  readability-identifier-naming.ScopedEnumConstantCase: CamelCase
+  readability-identifier-naming.ScopedEnumConstantPrefix: k
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+  readability-identifier-naming.ConstantCase: CamelCase
+  readability-identifier-naming.ConstantPrefix: k
+  # Absolute symbols exported by the linker script.
+  readability-identifier-naming.ConstantIgnoredRegexp: '^(_estack|kbootflint_[a-z_]+)$'
+  readability-identifier-naming.GlobalVariableCase: lower_case
+  readability-identifier-naming.GlobalVariablePrefix: g_
+  readability-identifier-naming.MemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: '_'
+  readability-identifier-naming.ProtectedMemberSuffix: '_'
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.MethodCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+  readability-implicit-bool-conversion.AllowPointerConditions: true
+  readability-identifier-length.IgnoredVariableNames: '^(i|j|k)$'
+  readability-function-size.ParameterThreshold: 4

@@ -2,6 +2,7 @@
 #include <limits.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <utility>
 
 #include "bootflint/base/utils/detail/format.hpp"
 
@@ -43,7 +44,7 @@ void BufferSink::put_string(const char* text, FieldSpec spec) {
     spec.zero_pad = false;
     const char* const kText = text == nullptr ? "(null)" : text;
     int length = 0;
-    while ((length < spec.width || static_cast<size_t>(length) < capacity) && length < INT_MAX &&
+    while ((length < spec.width || std::cmp_less(length, capacity)) && length < INT_MAX &&
            kText[length] != '\0') {
         ++length;
     }
@@ -61,8 +62,8 @@ FieldSpec parse_field_spec(const char*& cursor) {
         ++cursor;
     }
     while (*cursor >= '0' && *cursor <= '9') {
-        const int digit = *cursor - '0';
-        spec.width = spec.width > (INT_MAX - digit) / 10 ? INT_MAX : spec.width * 10 + digit;
+        const int kDigit = *cursor - '0';
+        spec.width = spec.width > (INT_MAX - kDigit) / 10 ? INT_MAX : (spec.width * 10) + kDigit;
         ++cursor;
     }
     if (*cursor == 'l') {

@@ -4,7 +4,7 @@
 
 namespace bootflint::driver::base {
 
-template <std::integral AddressLength>
+template <std::integral RegisterValue>
 struct FlatMemVisitDelegate {
     FlatMemVisitDelegate() = delete;
 
@@ -17,8 +17,8 @@ struct FlatMemVisitDelegate {
      * @param address_offset
      * @return The data visit in the FlatMemory Model
      */
-    AddressLength read(AddressLength address_offset) const {
-        return *reinterpret_cast<volatile AddressLength*>(base_ + address_offset);
+    [[nodiscard]] RegisterValue read(bootflint::base::types::address_t address_offset) const {
+        return *reinterpret_cast<volatile RegisterValue*>(base_ + address_offset);
     }
 
     /**
@@ -27,9 +27,9 @@ struct FlatMemVisitDelegate {
      * @param address_offset
      * @param data
      */
-    void write(AddressLength address_offset, AddressLength data) {
+    void write(bootflint::base::types::address_t address_offset, RegisterValue data) {
         auto* const kTargetAddress =
-            reinterpret_cast<volatile AddressLength*>(base_ + address_offset);
+            reinterpret_cast<volatile RegisterValue*>(base_ + address_offset);
         *kTargetAddress = data;
     }
 

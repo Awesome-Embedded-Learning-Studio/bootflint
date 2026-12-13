@@ -7,8 +7,8 @@
 namespace bootflint::loader::cortex_m3 {
 struct VectorTable {
     enum class VectorType : std::uint8_t { kInitMsp, kResetVector };
-    constexpr void set_vector(base::types::address_t addr, VectorType t) noexcept {
-        switch (t) {
+    constexpr void set_vector(base::types::address_t addr, VectorType type) noexcept {
+        switch (type) {
         case VectorType::kInitMsp:
             initial_stack_pointer_ = addr;
             break;
@@ -28,15 +28,16 @@ struct VectorTable {
 
     [[nodiscard]] constexpr VectorError
     base_check(const machine::BaseLayout& layout) const noexcept {
-        const auto ksp = initial_stack_pointer_;
-        if ((ksp == 0 && reset_vector_ == 0) ||
-            (ksp == UINT32_MAX && reset_vector_ == UINT32_MAX)) {
+        const auto kStackPointer = initial_stack_pointer_;
+        if ((kStackPointer == 0 && reset_vector_ == 0) ||
+            (kStackPointer == UINT32_MAX && reset_vector_ == UINT32_MAX)) {
             return VectorError::kEmpty;
         }
 
         // A descending stack can start one byte past the last RAM address.
         const auto& ram = layout.ram();
-        if (ksp <= ram.begin() || ksp > ram.end() || (ksp & 7U) != 0) {
+        if (kStackPointer <= ram.begin() || kStackPointer > ram.end() ||
+            (kStackPointer & 7U) != 0) {
             return VectorError::kInvalidStackPointer;
         }
         if ((reset_vector_ & 1U) == 0) {
@@ -44,9 +45,9 @@ struct VectorTable {
         }
 
         // The slot starts with the initial MSP and reset vector, not instructions.
-        const auto kentry = reset_vector_ & ~1U;
+        const auto kEntry = reset_vector_ & ~1U;
         const auto& slot = layout.code();
-        if (!slot.contains(kentry) || kentry - slot.begin() < sizeof(VectorTable)) {
+        if (!slot.contains(kEntry) || kEntry - slot.begin() < sizeof(VectorTable)) {
             return VectorError::kInvalidResetVector;
         }
         return VectorError::kSuccess;

@@ -1,6 +1,8 @@
-#include "bootflint/base/utils/format.hpp"
-#include "bootflint/driver/uart/uart.hpp"
+#include "bootflint/base/utils/detail/format.hpp"
+#include "bootflint/machine/mps2-an385/mps2-an385.hpp"
+#include <aex/debug/source_location.hpp>
 #include <aex/hosts/host_bindings.hpp>
+#include <string_view>
 
 namespace aex::host {
 
@@ -26,12 +28,12 @@ namespace aex::host {
     const auto* message =
         (k_message != nullptr) && ((*k_message) != '\0') ? k_message : "Assertion failed";
 
-    const auto kwritten = bootflint::base::format_detail::vformat_to_buf(
+    const auto kWritten = bootflint::base::format_detail::vformat_to_buf(
         dump_message, sizeof(dump_message), "[Fatal: %s:%u]: %s", file_name,
         static_cast<unsigned>(location.line()), message);
 
-    auto& uart = bootflint::driver::uart::EarlyUart::instance();
-    uart.send(std::string_view{dump_message, kwritten});
+    auto& uart = bootflint::machine::MPS2_AN385::console();
+    uart.send(std::string_view{dump_message, kWritten});
     uart.send("\r\n");
 
     for (;;) {

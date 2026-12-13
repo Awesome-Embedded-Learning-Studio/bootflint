@@ -1,5 +1,7 @@
 #pragma once
 
+#include "bootflint/driver/model/storage.hpp"
+#include "bootflint/image/manifest.hpp"
 #include "bootflint/loader/arch/cortex_m3/vector_table.hpp"
 #include "bootflint/machine/memlayout.hpp"
 #include <expected>
@@ -12,7 +14,9 @@ class Loader {
 public:
     explicit Loader(const machine::BaseLayout& layout) : layout_(layout) {}
 
-    [[nodiscard]] std::expected<void, std::string_view> validate() const noexcept {
+    template <driver::model::ReadableStorage Payload, driver::model::ReadableStorage Metadata>
+    [[nodiscard]] std::expected<void, std::string_view>
+    validate(const Payload& payload, const Metadata& metadata) const noexcept {
         using Error = VectorTable::VectorError;
         const auto* words = vector_base();
         VectorTable vectors;
@@ -20,8 +24,18 @@ public:
         vectors.set_vector(words[1], VectorTable::VectorType::kResetVector);
 
         switch (vectors.base_check(layout_)) {
-        case Error::kSuccess:
+        case Error::kSuccess: {
+            const auto kImage = image::verify(payload, metadata);
+            if (!kImage) {
+                return std::unexpected(kImage.error());
+            }
+            // The first Thumb halfword must be inside the checksummed payload.
+            const auto kOffset = (words[1] & ~1U) - layout_.code().begin();
+            if (!driver::model::in_bounds(kImage->size, kOffset, 2)) {
+                return std::unexpected("Reset vector outside image\r\n");
+            }
             return {};
+        }
         case Error::kEmpty:
             return std::unexpected("No application\r\n");
         case Error::kInvalidStackPointer:

@@ -37,10 +37,11 @@ TextView format_number(uint64_t value, char conversion, NumberBuffer& buffer) {
         // Divide in 16-bit chunks to avoid the ARM 64-bit division runtime.
         uint32_t remainder = 0;
         uint64_t quotient = 0;
-        for (int shift = 48; shift >= 0; shift -= 16) {
-            const auto chunk = (remainder << 16) | static_cast<uint16_t>(value >> shift);
-            quotient = (quotient << 16) | (chunk / kRadix);
-            remainder = chunk % kRadix;
+        for (unsigned bits = 64U; bits != 0U; bits -= 16U) {
+            const auto kChunk =
+                (remainder << 16U) | static_cast<uint32_t>((value >> (bits - 16U)) & 0xffffU);
+            quotient = (quotient << 16U) | (kChunk / kRadix);
+            remainder = kChunk % kRadix;
         }
         buffer.digits[--start] = kDigits[remainder];
         value = quotient;
@@ -52,8 +53,10 @@ TextView format_number(uint64_t value, char conversion, NumberBuffer& buffer) {
         buffer.digits[--start] = 'x';
         buffer.digits[--start] = '0';
     }
-    return {.data = buffer.digits + start,
-            .length = static_cast<int>(sizeof(buffer.digits)) - start};
+    return {
+        .data = buffer.digits + start,
+        .length = static_cast<int>(sizeof(buffer.digits)) - start,
+    };
 }
 
 } // namespace bootflint::base::format_detail::detail

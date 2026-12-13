@@ -11,7 +11,7 @@ struct FormatHelper {
     static_assert(BufferSize > 0);
 
     static FormatHelper& instance() {
-        static FormatHelper self;
+        static constinit FormatHelper self{};
         return self;
     }
 

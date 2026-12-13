@@ -11,7 +11,13 @@ add_library(bootflint::machine::mps2-an385 ALIAS bootflint_machine_mps2_an385)
 # Targets linked to this machine inherit the core options through this dependency
 target_link_libraries(bootflint_machine_mps2_an385 INTERFACE bootflint::arch::arm-cortex-m3)
 target_sources(bootflint_machine_mps2_an385 INTERFACE
-    "${PROJECT_SOURCE_DIR}/src/machine/mps2-an385/mps2-an385.cpp")
+    "${PROJECT_SOURCE_DIR}/src/machine/mps2-an385/mps2-an385.cpp"
+    "${PROJECT_SOURCE_DIR}/src/driver/uart/uart.cpp"
+    "${PROJECT_SOURCE_DIR}/src/driver/flash/ram_flash.cpp")
+set(BOOTFLINT_APP_BASE 0x00010000)
+set(BOOTFLINT_METADATA_BASE 0x003ff000)
+target_link_options(bootflint_machine_mps2_an385 INTERFACE
+    "-Wl,--defsym,kbootflint_app_end=${BOOTFLINT_METADATA_BASE}")
 set(BOOTFLINT_LINKER_SCRIPT "${PROJECT_SOURCE_DIR}/src/machine/mps2-an385/linker.ld")
 
 set(BOOTFLINT_AEX_HOST_BINDINGS "${PROJECT_SOURCE_DIR}/src/bindings/aex/mps2-an385/host_bindings.cpp")

@@ -23,35 +23,94 @@ configure_file(cmake/platform.hpp.in generated/bootflint/platform.hpp @ONLY)
 
 add_subdirectory(third_party/aex EXCLUDE_FROM_ALL)
 
-add_executable(bootflint.elf
-    ${BOOTFLINT_ARCH_STARTUP}
-    ${BOOTFLINT_ARCH_HANDOFF}
-    "${BOOTFLINT_AEX_HOST_BINDINGS}"
-    src/base/format/entry.cpp
-    src/base/format/entry_variadic.cpp
-    src/base/format/radix.cpp
-    src/boot/main.cpp
-    src/driver/uart/uart.cpp
-)
+function(add_bootflint_firmware name entry)
+    add_executable(${name}.elf
+        ${BOOTFLINT_ARCH_STARTUP}
+        ${BOOTFLINT_ARCH_HANDOFF}
+        "${BOOTFLINT_AEX_HOST_BINDINGS}"
+        "${PROJECT_SOURCE_DIR}/src/base/format/entry.cpp"
+        "${PROJECT_SOURCE_DIR}/src/base/format/entry_variadic.cpp"
+        "${PROJECT_SOURCE_DIR}/src/base/format/radix.cpp"
+        "${PROJECT_SOURCE_DIR}/src/image/crc32.cpp"
+        "${entry}"
+    )
+    target_include_directories(${name}.elf PRIVATE "${PROJECT_SOURCE_DIR}/include" "${PROJECT_BINARY_DIR}/generated")
+    target_link_libraries(${name}.elf PRIVATE
+        aex::host
+        bootflint::machine::${BOOTFLINT_MACHINE}
+        bootflint::warnings
+        bootflint::optimization
+        bootflint::section_gc
+        bootflint::language_standard
+        bootflint::freestanding
+    )
+    target_link_options(${name}.elf PRIVATE
+        -T "${BOOTFLINT_LINKER_SCRIPT}"
+        -Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/${name}.map
+    )
+    set_property(TARGET ${name}.elf APPEND PROPERTY LINK_DEPENDS "${BOOTFLINT_LINKER_SCRIPT}")
+endfunction()
 
-target_include_directories(bootflint.elf PRIVATE include "${CMAKE_CURRENT_BINARY_DIR}/generated")
-target_link_libraries(bootflint.elf PRIVATE
-    aex::host
-    bootflint::machine::${BOOTFLINT_MACHINE}
-    bootflint::warnings
-    bootflint::optimization
-    bootflint::section_gc
-    bootflint::language_standard
-    bootflint::freestanding
-)
+add_bootflint_firmware(bootflint src/boot/main.cpp)
+target_sources(bootflint.elf PRIVATE src/boot/recovery.cpp src/protocol/frame.cpp)
+target_include_directories(bootflint.elf PRIVATE "${PROJECT_SOURCE_DIR}/src")
 
-target_link_options(bootflint.elf PRIVATE
-    -T "${BOOTFLINT_LINKER_SCRIPT}"
-    -Wl,-Map,${CMAKE_BINARY_DIR}/bootflint.map
+add_custom_target(tidy
+    COMMAND python3 "${PROJECT_SOURCE_DIR}/scripts/clang_tidy.py" "${CMAKE_BINARY_DIR}"
+    VERBATIM
 )
-set_property(TARGET bootflint.elf APPEND PROPERTY LINK_DEPENDS "${BOOTFLINT_LINKER_SCRIPT}")
 
 add_subdirectory(src/app/hello_world)
+set(BOOTFLINT_FIRMWARE_VERSION 1 CACHE STRING "Application version stored in the image manifest")
+math(EXPR BOOTFLINT_APP_CAPACITY "${BOOTFLINT_METADATA_BASE} - ${BOOTFLINT_APP_BASE}")
+set(BOOTFLINT_APP_BIN "${CMAKE_BINARY_DIR}/app.bin")
+set(BOOTFLINT_APP_META "${CMAKE_BINARY_DIR}/app.meta")
+add_custom_target(app_image ALL
+    COMMAND python3 "${PROJECT_SOURCE_DIR}/tools/bootflint/pack_image.py"
+            "${BOOTFLINT_APP_BIN}" "${BOOTFLINT_APP_META}"
+            --version "${BOOTFLINT_FIRMWARE_VERSION}" --capacity "${BOOTFLINT_APP_CAPACITY}"
+    DEPENDS app_binary
+    BYPRODUCTS "${BOOTFLINT_APP_META}"
+    VERBATIM
+)
+add_subdirectory(tests/uart EXCLUDE_FROM_ALL)
+add_subdirectory(tests/storage EXCLUDE_FROM_ALL)
+# Start an empty slot and print the PTY path for the host uploader.
+add_custom_target(run_recovery
+    COMMAND qemu-system-arm ${BOOTFLINT_QEMU_MACHINE_ARGS} -display none -monitor stdio
+            -serial pty -kernel $<TARGET_FILE:bootflint.elf>
+    DEPENDS bootflint.elf
+    USES_TERMINAL
+    VERBATIM
+)
+add_custom_target(test_update
+    COMMAND python3 "${PROJECT_SOURCE_DIR}/tests/uploader/update.py" $<TARGET_FILE:bootflint.elf>
+            "${BOOTFLINT_APP_BIN}" "${CMAKE_BINARY_DIR}/app_v2.bin" ${BOOTFLINT_QEMU_MACHINE_ARGS}
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    DEPENDS bootflint.elf app_binary app_v2_binary
+    VERBATIM
+)
+add_custom_target(test_uploader
+    COMMAND python3 "${PROJECT_SOURCE_DIR}/tests/uploader/run.py" $<TARGET_FILE:bootflint.elf>
+            "${BOOTFLINT_APP_BIN}" "${BOOTFLINT_APP_META}" ${BOOTFLINT_QEMU_MACHINE_ARGS}
+    WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
+    DEPENDS bootflint.elf app_image
+    VERBATIM
+)
+add_custom_target(test_protocol
+    COMMAND python3 "${PROJECT_SOURCE_DIR}/tests/protocol/run.py" $<TARGET_FILE:bootflint.elf>
+            "${BOOTFLINT_APP_BIN}" "${BOOTFLINT_APP_META}" ${BOOTFLINT_APP_BASE}
+            ${BOOTFLINT_METADATA_BASE} ${BOOTFLINT_QEMU_MACHINE_ARGS}
+    DEPENDS bootflint.elf app_image
+    VERBATIM
+)
+add_custom_target(test_image
+    COMMAND python3 "${PROJECT_SOURCE_DIR}/tests/image/run.py" $<TARGET_FILE:bootflint.elf>
+            "${BOOTFLINT_APP_BIN}" "${BOOTFLINT_APP_META}" "${BOOTFLINT_FIRMWARE_VERSION}"
+            ${BOOTFLINT_APP_BASE} ${BOOTFLINT_METADATA_BASE} ${BOOTFLINT_QEMU_MACHINE_ARGS}
+    DEPENDS bootflint.elf app_image
+    VERBATIM
+)
 
 # Raw binary: objcopy pulls the bare bytes out of the ELF. Flashing and signing use this one.
 add_custom_command(
@@ -67,11 +126,12 @@ add_custom_command(TARGET binary POST_BUILD
     COMMAND ${CMAKE_SIZE} $<TARGET_FILE:bootflint.elf>
 )
 
-# Load the application at its ELF addresses without setting the CPU entry point.
+# Load the same bytes that were checksummed, including the initial values of .data.
 add_custom_target(run
     COMMAND qemu-system-arm ${BOOTFLINT_QEMU_MACHINE_ARGS} -nographic
             -kernel $<TARGET_FILE:bootflint.elf>
-            -device "loader,file=$<TARGET_FILE:app.elf>"
-    DEPENDS bootflint.elf app.elf
+            -device "loader,file=${BOOTFLINT_APP_BIN},addr=${BOOTFLINT_APP_BASE},force-raw=on"
+            -device "loader,file=${BOOTFLINT_APP_META},addr=${BOOTFLINT_METADATA_BASE},force-raw=on"
+    DEPENDS bootflint.elf app_image
     VERBATIM
 )

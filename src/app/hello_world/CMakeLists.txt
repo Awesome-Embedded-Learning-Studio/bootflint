@@ -11,26 +11,31 @@ endif()
 
 find_program(APP_OBJCOPY arm-none-eabi-objcopy REQUIRED)
 set(app_linker_script "${CMAKE_CURRENT_SOURCE_DIR}/linker.ld")
-set(app_binary "${CMAKE_BINARY_DIR}/app.bin")
 
-add_executable(app.elf startup.s main.cpp)
-target_compile_features(app.elf PRIVATE cxx_std_17)
-target_compile_options(app.elf PRIVATE
-    -mcpu=cortex-m3 -mthumb -ffreestanding -O2 -Wall -Wextra
-    "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions;-fno-rtti;-fno-unwind-tables>"
-)
-target_link_options(app.elf PRIVATE
-    -mcpu=cortex-m3 -mthumb -nostdlib -T "${app_linker_script}"
-)
-set_target_properties(app.elf PROPERTIES
-    LINK_DEPENDS "${app_linker_script}"
-    RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
-)
+function(add_hello_world name)
+    add_executable(${name}.elf EXCLUDE_FROM_ALL startup.s main.cpp)
+    target_compile_features(${name}.elf PRIVATE cxx_std_17)
+    target_compile_options(${name}.elf PRIVATE
+        -mcpu=cortex-m3 -mthumb -ffreestanding -O2 -Wall -Wextra
+        "$<$<COMPILE_LANGUAGE:CXX>:-fno-exceptions;-fno-rtti;-fno-unwind-tables>"
+    )
+    target_link_options(${name}.elf PRIVATE
+        -mcpu=cortex-m3 -mthumb -nostdlib -T "${app_linker_script}"
+    )
+    set_target_properties(${name}.elf PROPERTIES
+        LINK_DEPENDS "${app_linker_script}"
+        RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"
+    )
+    set(binary "${CMAKE_BINARY_DIR}/${name}.bin")
+    add_custom_command(
+        OUTPUT "${binary}"
+        COMMAND "${APP_OBJCOPY}" -O binary $<TARGET_FILE:${name}.elf> "${binary}"
+        DEPENDS ${name}.elf
+        VERBATIM
+    )
+    add_custom_target(${name}_binary ${ARGN} DEPENDS "${binary}")
+endfunction()
 
-add_custom_command(
-    OUTPUT "${app_binary}"
-    COMMAND "${APP_OBJCOPY}" -O binary $<TARGET_FILE:app.elf> "${app_binary}"
-    DEPENDS app.elf
-    VERBATIM
-)
-add_custom_target(app_binary ALL DEPENDS "${app_binary}")
+add_hello_world(app ALL)
+add_hello_world(app_v2)
+target_compile_definitions(app_v2.elf PRIVATE HELLO_WORLD_V2)

@@ -79,7 +79,7 @@ size_t run_engine(char* output, size_t capacity, const char* format, Source& arg
             break;
         }
 
-        NumberBuffer buffer;
+        NumberBuffer buffer{};
         switch (kSpec) {
         case '%':
             sink.put('%');
