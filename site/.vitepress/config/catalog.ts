@@ -61,7 +61,7 @@ export const UPSTREAM: Record<string, UpstreamRepo> = {
 const DEFS: Array<Omit<VolumeInfo, 'chapters' | 'parts'>> = [
   {
     key: 'journey', dir: 'journey', title: '旅程', short: '旅程', link: '/journey/', lane: 'trunk', unit: '页',
-    blurb: '第一章五页，从复位之后手里有什么讲起，写出能在 QEMU 里跑起来的最小固件，再用 objdump 和 nm 核对固件最前面的 8 个字节。',
+    blurb: '第一章从复位之后手里有什么讲起，写出在 QEMU 里打出 hello world 的固件，再用 objdump、nm 和 gdb 亲眼核对固件最前面的 8 个字节。',
   },
   {
     key: 'vol0', dir: 'tutorials/vol0-fundamentals', title: '总纲 · 启动原理与源码读法', short: '总纲', link: '/tutorials/vol0-fundamentals/', lane: 'trunk', unit: '篇',
