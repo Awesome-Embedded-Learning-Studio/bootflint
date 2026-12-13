@@ -1,4 +1,5 @@
 #pragma once
+#include "bootflint/base/types/address.hpp"
 #include <concepts>
 
 namespace bootflint::driver::base {
@@ -7,7 +8,7 @@ template <std::integral AddressLength>
 struct FlatMemVisitDelegate {
     FlatMemVisitDelegate() = delete;
 
-    constexpr explicit FlatMemVisitDelegate(AddressLength address_of_base)
+    constexpr explicit FlatMemVisitDelegate(bootflint::base::types::address_t address_of_base)
         : base_(address_of_base) {}
 
     /**
@@ -33,6 +34,6 @@ struct FlatMemVisitDelegate {
     }
 
 private:
-    AddressLength base_;
+    bootflint::base::types::address_t base_;
 };
 } // namespace bootflint::driver::base

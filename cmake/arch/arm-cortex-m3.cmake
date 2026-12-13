@@ -2,6 +2,8 @@
 # Included by the machine files under cmake/machine/, never directly by the root CMakeLists.txt
 
 set(BOOTFLINT_ARCH_CPU cortex-m3)
+set(BOOTFLINT_LOADER_HEADER bootflint/loader/arch/cortex_m3/loader.hpp)
+set(BOOTFLINT_LOADER_TYPE bootflint::loader::cortex_m3::Loader)
 
 add_library(bootflint_arch_arm_cortex_m3 INTERFACE)
 add_library(bootflint::arch::arm-cortex-m3 ALIAS bootflint_arch_arm_cortex_m3)

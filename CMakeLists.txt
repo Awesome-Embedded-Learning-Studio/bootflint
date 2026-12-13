@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.28)
 
 # Features for dev
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -19,16 +19,24 @@ include(cmake/compiler_feature/compiler_feature.cmake)
 # A machine file brings its own core, so cmake/arch/ is never included directly here.
 set(BOOTFLINT_MACHINE mps2-an385 CACHE STRING "bootflint runs on which machine")
 include(cmake/machine/${BOOTFLINT_MACHINE}.cmake)
+configure_file(cmake/platform.hpp.in generated/bootflint/platform.hpp @ONLY)
+
+add_subdirectory(third_party/aex EXCLUDE_FROM_ALL)
 
 add_executable(bootflint.elf
     ${BOOTFLINT_ARCH_STARTUP}
     ${BOOTFLINT_ARCH_HANDOFF}
+    "${BOOTFLINT_AEX_HOST_BINDINGS}"
+    src/base/format/entry.cpp
+    src/base/format/entry_variadic.cpp
+    src/base/format/radix.cpp
     src/boot/main.cpp
     src/driver/uart/uart.cpp
 )
 
-target_include_directories(bootflint.elf PRIVATE include)
+target_include_directories(bootflint.elf PRIVATE include "${CMAKE_CURRENT_BINARY_DIR}/generated")
 target_link_libraries(bootflint.elf PRIVATE
+    aex::host
     bootflint::machine::${BOOTFLINT_MACHINE}
     bootflint::warnings
     bootflint::optimization

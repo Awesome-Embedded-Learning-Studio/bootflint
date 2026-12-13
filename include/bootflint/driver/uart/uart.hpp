@@ -5,16 +5,12 @@
 #include <cstddef>
 #include <cstdint>
 #include <span>
+#include <string_view>
 
 namespace bootflint::driver::uart {
 class EarlyUart {
 public:
-    /**
-     * @brief   Create the Uart Instance will let it
-     *          run inits for preparing the uart controller
-     *
-     */
-    EarlyUart();
+    static EarlyUart& instance();
 
     /**
      * @brief for early, we pool the uart for non-interruption drive
@@ -30,7 +26,16 @@ public:
         }
     }
 
+    void send(std::string_view message);
+
 private:
+    /**
+     * @brief   Create the Uart Instance will let it
+     *          run inits for preparing the uart controller
+     *
+     */
+    EarlyUart();
+
     void send_each(std::byte each);
 
     // Visit Delegate of the UART

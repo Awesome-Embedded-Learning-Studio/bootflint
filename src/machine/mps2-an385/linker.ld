@@ -52,7 +52,9 @@ SECTIONS
   /* The stack starts at the top of RAM and grows toward lower addresses. */
   _estack = ORIGIN(RAM) + LENGTH(RAM);
 
+  kbootflint_ram_begin = ORIGIN(RAM);
   kbootflint_app_base = ORIGIN(FLASH) + LENGTH(FLASH);
+  kbootflint_app_end = 0x00400000; /* End of ZBT SSRAM1, exclusive. */
 
   ASSERT(LOADADDR(.data) + SIZEOF(.data) <= ORIGIN(FLASH) + LENGTH(FLASH),
          "bootflint load image overlaps the application slot")
