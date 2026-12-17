@@ -1,10 +1,12 @@
 #include "recovery.hpp"
 #include "bootflint/base/types/address.hpp"
+#include "bootflint/base/utils/byte_cursor.hpp"
 #include "bootflint/driver/model/byte_stream.hpp"
 #include "bootflint/driver/model/storage.hpp"
 #include "bootflint/image/manifest.hpp"
 #include "bootflint/platform.hpp"
 #include "protocol/frame.hpp"
+#include "protocol/settings.h"
 #include <cstddef>
 #include <cstdint>
 #include <expected>
@@ -20,7 +22,7 @@ using protocol::Status;
 
 // Present the uncommitted manifest to the same validator used at startup.
 struct PendingManifest {
-    std::span<std::byte, image::kManifestSize> bytes;
+    std::span<std::byte, image::Manifest::kEncodedSize> bytes;
     [[nodiscard]] address_t size() const { return bytes.size(); }
     [[nodiscard]] driver::model::StorageResult read(address_t offset,
                                                     std::span<std::byte> out) const {
@@ -36,7 +38,7 @@ struct PendingManifest {
 
 class Session {
 public:
-    using ReplayBuffer = std::byte[protocol::kMaxChunk + 4];
+    using ReplayBuffer = std::byte[protocol::kMaxPayload];
     Session(const platform::Machine& machine, PendingManifest& pending, ReplayBuffer& replay)
         : slot_(machine.application_partition()), metadata_(machine.metadata_partition()),
           loader_(machine.memory_layout()), pending_(pending), last_payload_(replay) {}
@@ -136,38 +138,45 @@ private:
     }
 
     Status begin(std::span<const std::byte> header) {
-        if (header.size() != image::kManifestSize) {
-            return Status::kBadSize;
+        const auto kManifest = image::Manifest::parse(header);
+        if (!kManifest) {
+            using Error = image::Manifest::Error;
+            const auto kError = kManifest.error();
+            return kError == Error::kInvalidLength || kError == Error::kInvalidSize
+                       ? Status::kBadSize
+                       : Status::kBadManifest;
         }
-        const auto kInfo = image::decode_manifest(header.first<image::kManifestSize>());
-        if (!kInfo) {
-            return Status::kBadManifest;
-        }
-        if (kInfo->size == 0 || kInfo->size > slot_.size()) {
+        const auto kSize = kManifest->size();
+        if (kSize > slot_.size()) {
             return Status::kBadSize;
         }
         const auto kBlock = slot_.erase_size();
-        const auto kBlocks = 1U + ((kInfo->size - 1U) / kBlock);
+        const auto kBlocks = 1U + ((kSize - 1U) / kBlock);
         if (!metadata_.erase(0, metadata_.size()) || !slot_.erase(0, kBlocks * kBlock)) {
             return Status::kStorageError;
         }
         for (std::size_t i = 0; i < header.size(); ++i) {
             pending_.bytes[i] = header[i];
         }
-        size_ = kInfo->size;
+        size_ = kSize;
         next_ = 0;
         active_ = true;
         return Status::kOk;
     }
 
     Status write(std::span<const std::byte> payload) {
-        if (payload.size() <= 4 || payload.size() > protocol::kMaxChunk + 4) {
+        base::ByteReader reader{payload};
+        std::uint32_t offset{};
+        if (!reader.read(offset)) {
             return Status::kBadSize;
         }
-        if (protocol::read_offset(payload) != next_) {
+        const auto kData = reader.remaining();
+        if (kData.empty() || kData.size() > protocol::kMaxChunk) {
+            return Status::kBadSize;
+        }
+        if (offset != next_) {
             return Status::kBadOffset;
         }
-        const auto kData = payload.subspan(4);
         if (kData.size() > size_ - next_) {
             return Status::kBadSize;
         }
@@ -220,7 +229,7 @@ bool update_requested() {
 void receive_update(const platform::Machine& machine) {
     driver::model::ByteStream auto& stream = platform::Machine::console();
     // Scratch space is filled before use; no libc zero-fill is needed.
-    std::byte header[image::kManifestSize];
+    std::byte header[image::Manifest::kEncodedSize];
     PendingManifest pending{.bytes = header};
     Session::ReplayBuffer replay;
     protocol::Decoder::Buffer input;
