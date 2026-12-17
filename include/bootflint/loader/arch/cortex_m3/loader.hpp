@@ -1,21 +1,23 @@
 #pragma once
 
 #include "bootflint/driver/model/storage.hpp"
-#include "bootflint/image/manifest.hpp"
+#include "bootflint/image/verify.hpp"
 #include "bootflint/loader/arch/cortex_m3/vector_table.hpp"
 #include "bootflint/machine/memlayout.hpp"
 #include <expected>
 #include <string_view>
+#include <variant>
 
 namespace bootflint::loader::cortex_m3 {
 extern "C" [[noreturn]] void bootflint_enter_app(const base::types::address_t* vectors);
 
 class Loader {
 public:
+    using ValidationError = std::variant<image::VerifyError, std::string_view>;
     explicit Loader(const machine::BaseLayout& layout) : layout_(layout) {}
 
     template <driver::model::ReadableStorage Payload, driver::model::ReadableStorage Metadata>
-    [[nodiscard]] std::expected<void, std::string_view>
+    [[nodiscard]] std::expected<void, ValidationError>
     validate(const Payload& payload, const Metadata& metadata) const noexcept {
         using Error = VectorTable::VectorError;
         const auto* words = vector_base();
@@ -31,21 +33,21 @@ public:
             }
             // The first Thumb halfword must be inside the checksummed payload.
             const auto kOffset = (words[1] & ~1U) - layout_.code().begin();
-            if (!driver::model::in_bounds(kImage->size, kOffset, 2)) {
-                return std::unexpected("Reset vector outside image\r\n");
+            if (!driver::model::in_bounds(kImage->size(), kOffset, 2)) {
+                return std::unexpected("Reset vector outside image");
             }
             return {};
         }
         case Error::kEmpty:
-            return std::unexpected("No application\r\n");
+            return std::unexpected("No application");
         case Error::kInvalidStackPointer:
-            return std::unexpected("Invalid stack pointer\r\n");
+            return std::unexpected("Invalid stack pointer");
         case Error::kInvalidThumbState:
-            return std::unexpected("Missing Thumb bit\r\n");
+            return std::unexpected("Missing Thumb bit");
         case Error::kInvalidResetVector:
-            return std::unexpected("Invalid reset vector\r\n");
+            return std::unexpected("Invalid reset vector");
         }
-        return std::unexpected("Unknown vector error\r\n");
+        return std::unexpected("Unknown vector error");
     }
 
     [[noreturn]] void boot() const { bootflint_enter_app(vector_base()); }

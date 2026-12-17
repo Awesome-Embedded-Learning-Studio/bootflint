@@ -12,6 +12,7 @@
 #include "bootflint/base/utils/string_helper.hpp"
 #include "bootflint/driver/model/byte_stream.hpp"
 #include "bootflint/platform.hpp"
+#include "diagnostics.hpp"
 #include "recovery.hpp"
 #include <cstddef>
 #include <span>
@@ -31,7 +32,8 @@ NO_MANGLING void boot_strap_main() {
     // Announce readiness after validation so a large image cannot shrink the host's window.
     uart.send(kDataView);
     if (!kResult) {
-        uart.send(kResult.error());
+        uart.send(bootflint::boot::validation_message(kResult.error()));
+        uart.send("\r\n");
     }
     if (!kResult || bootflint::boot::update_requested()) {
         bootflint::boot::receive_update(kMachine);

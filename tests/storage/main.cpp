@@ -1,27 +1,82 @@
 #include "bootflint/base/types/address.hpp"
+#include "bootflint/base/utils/byte_cursor.hpp"
+#include "bootflint/base/utils/endian.hpp"
 #include "bootflint/driver/flash/ram_flash.hpp"
 #include "bootflint/driver/model/storage.hpp"
 #include "bootflint/image/manifest.hpp"
 #include "bootflint/platform.hpp"
+#include "bootflint/secure/checksum/crc32.hpp"
 #include "bootflint/storage/partition.hpp"
 #include <aex/runtimes/check.hpp>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <limits>
 #include <span>
+#include <type_traits>
 
 namespace {
 using aex::safety::Check;
 using bootflint::base::types::address_t;
 using bootflint::driver::flash::RamFlash;
 using bootflint::driver::model::StorageError;
+using bootflint::image::Manifest;
 using bootflint::platform::Machine;
 using Partition = bootflint::storage::Partition<RamFlash>;
 static_assert(bootflint::driver::model::FlashDevice<Partition>);
+static_assert(!std::is_default_constructible_v<Manifest>);
+static_assert(!std::is_aggregate_v<Manifest>);
 constexpr auto kOutOfRange = std::unexpected(StorageError::kOutOfRange);
 constexpr auto kMisaligned = std::unexpected(StorageError::kMisaligned);
 constexpr auto kMaxOffset = std::numeric_limits<address_t>::max();
+
+static_assert(!bootflint::base::endian::WireInteger<bool>);
+static_assert(!bootflint::base::endian::WireInteger<std::int32_t>);
+
+constexpr bool check_endian() {
+    namespace endian = bootflint::base::endian;
+    std::byte bytes[9]{};
+    const auto kField = std::span{bytes}.subspan<1>();
+    constexpr std::uint64_t kValue = 0x80ff123456789abcULL;
+    endian::write<std::uint64_t, std::endian::big>(kField, kValue);
+    return bytes[0] == std::byte{} && endian::read<std::uint16_t>(kField.first<2>()) == 0xff80U &&
+           endian::read<std::uint32_t>(kField.last<4>()) == 0xbc9a7856U &&
+           endian::read<std::uint64_t, std::endian::big>(kField) == kValue;
+}
+static_assert(check_endian());
+
+constexpr bool check_cursors() {
+    std::byte bytes[3]{};
+    bootflint::base::ByteWriter writer{bytes};
+    if (!writer.write(std::uint8_t{7}) || writer.write(std::uint8_t{9}, std::uint16_t{1}) ||
+        writer.written().size() != 1 || bytes[1] != std::byte{} ||
+        !writer.write(std::uint16_t{0xff80}) || writer.write(std::uint8_t{1})) {
+        return false;
+    }
+    bootflint::base::ByteReader<std::endian::big> reader{writer.written()};
+    std::uint8_t tag{};
+    std::uint16_t value{};
+    if (reader.read(tag, value, tag) || tag != 0 || value != 0 || reader.remaining().size() != 3) {
+        return false;
+    }
+    return reader.read(tag, value) && tag == 7 && value == 0x80ffU && reader.remaining().empty() &&
+           !reader.read(tag) && tag == 7;
+}
+static_assert(check_cursors());
+
+void check_crc32() {
+    constexpr char kInput[] = "123456789";
+    const auto kBytes = std::as_bytes(std::span{kInput}.first<9>());
+    Check(bootflint::secure::crc32({}) == 0);
+    Check(bootflint::secure::crc32(kBytes) == 0xcbf43926U);
+    for (std::size_t split = 0; split <= kBytes.size(); ++split) {
+        bootflint::secure::Crc32 crc;
+        crc.update(kBytes.first(split));
+        crc.update(kBytes.subspan(split));
+        Check(crc.value() == 0xcbf43926U);
+    }
+}
 
 void check_partition() {
     static std::byte memory[32]{};
@@ -101,8 +156,13 @@ void install(Partition& slot, Partition& metadata) {
         offset += kCount;
     }
     const std::span<const std::byte> kManifest{
-        reinterpret_cast<const std::byte*>(kStage + sizeof(kSize) + kSize),
-        bootflint::image::kManifestSize};
+        reinterpret_cast<const std::byte*>(kStage + sizeof(kSize) + kSize), Manifest::kEncodedSize};
+    const auto kParsed = Manifest::parse(kManifest);
+    Check(kParsed.has_value());
+    Check(kParsed->size() == kSize);
+    Check(kParsed->crc32() == bootflint::secure::crc32(kImage));
+    Check(Manifest::parse(kManifest.first<Manifest::kEncodedSize - 1>()) ==
+          std::unexpected(Manifest::Error::kInvalidLength));
     Check(metadata.write(0, kManifest).has_value());
 }
 } // namespace
@@ -111,6 +171,7 @@ extern "C" void boot_strap_main() {
     const Machine kMachine;
     auto& uart = Machine::console();
     auto slot = kMachine.application_partition();
+    check_crc32();
     check_partition();
     uart.send("Partition checks passed\r\n");
     check_flash(slot);

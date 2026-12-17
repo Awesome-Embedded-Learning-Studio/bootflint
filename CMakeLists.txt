@@ -31,7 +31,8 @@ function(add_bootflint_firmware name entry)
         "${PROJECT_SOURCE_DIR}/src/base/format/entry.cpp"
         "${PROJECT_SOURCE_DIR}/src/base/format/entry_variadic.cpp"
         "${PROJECT_SOURCE_DIR}/src/base/format/radix.cpp"
-        "${PROJECT_SOURCE_DIR}/src/image/crc32.cpp"
+        "${PROJECT_SOURCE_DIR}/src/image/manifest.cpp"
+        "${PROJECT_SOURCE_DIR}/src/secure/checksum/crc32.cpp"
         "${entry}"
     )
     target_include_directories(${name}.elf PRIVATE "${PROJECT_SOURCE_DIR}/include" "${PROJECT_BINARY_DIR}/generated")
@@ -52,7 +53,7 @@ function(add_bootflint_firmware name entry)
 endfunction()
 
 add_bootflint_firmware(bootflint src/boot/main.cpp)
-target_sources(bootflint.elf PRIVATE src/boot/recovery.cpp src/protocol/frame.cpp)
+target_sources(bootflint.elf PRIVATE src/boot/diagnostics.cpp src/boot/recovery.cpp src/protocol/frame.cpp)
 target_include_directories(bootflint.elf PRIVATE "${PROJECT_SOURCE_DIR}/src")
 
 add_custom_target(tidy

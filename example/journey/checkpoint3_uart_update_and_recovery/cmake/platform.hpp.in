@@ -1,0 +1,9 @@
+#pragma once
+
+#include "@BOOTFLINT_MACHINE_HEADER@"
+#include "@BOOTFLINT_LOADER_HEADER@"
+
+namespace bootflint::platform {
+using Machine = ::@BOOTFLINT_MACHINE_TYPE@;
+using Loader = ::@BOOTFLINT_LOADER_TYPE@;
+} // namespace bootflint::platform
